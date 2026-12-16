@@ -98,7 +98,8 @@ export type HealthResponse = {
   };
   band: {
     configured: boolean;
-    mode: 'band-live' | 'band-preview';
+    mode: 'preview';
+    verified: boolean;
     baseUrl: string;
     roomId: string;
   };
@@ -106,6 +107,32 @@ export type HealthResponse = {
     incidentsCount: number;
     memoriesCount: number;
   };
+};
+
+export type EvalIncidentResult = {
+  incidentNumber: number;
+  id: string;
+  service: string;
+  title: string;
+  memoriesRecalledCount: number;
+  memoryOffCorrect: 0 | 1;
+  memoryOnCorrect: 0 | 1;
+  memoryOffRollingAccuracy: number;
+  memoryOnRollingAccuracy: number;
+  judgeReasonOff: string;
+  judgeReasonOn: string;
+  offModel: string;
+  onModel: string;
+};
+
+export type EvalReport = {
+  generatedAt: string;
+  bankId: string;
+  totalEvaluated: number;
+  memoryOffAccuracy: number;
+  memoryOnAccuracy: number;
+  accuracyLiftPoints: number;
+  results: EvalIncidentResult[];
 };
 
 export type AnalyticsResponse = {
@@ -117,9 +144,14 @@ export type AnalyticsResponse = {
     avgMttrMature: number;
     avgAccuracyEarly: number;
     avgAccuracyMature: number;
+    measuredFeedbackCount: number;
+    measuredFeedbackCorrect: number;
+    measuredFeedbackAccuracy: number | null;
     mttrReductionPercent: number;
     hoursSaved: number;
+    hasSyntheticHistory: boolean;
   };
+  evalReport: EvalReport | null;
   curve: Array<{
     incidentNumber: number;
     id: string;
@@ -128,7 +160,9 @@ export type AnalyticsResponse = {
     severity: Severity;
     mttrMinutes: number;
     baselineMttrMinutes: number;
-    accuracyPercent: number;
+    accuracyPercent: number | null;
+    diagnosisCorrect: boolean | null;
+    isSyntheticSeed: boolean;
     usedMemoryCount: number;
     resolvedAt: string;
   }>;
@@ -201,7 +235,8 @@ export type BandDispatch = {
 
 export type BandStatusResponse = {
   configured: boolean;
-  mode: 'band-live' | 'band-preview';
+  mode: 'preview';
+  verified: boolean;
   baseUrl: string;
   roomId: string;
   mcpConfigSnippet: Record<string, unknown>;

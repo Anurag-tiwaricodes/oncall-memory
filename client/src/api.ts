@@ -48,6 +48,7 @@ export const api = {
     failedSteps: string[];
     outcome: 'worked' | 'failed' | 'partial';
     mttrMinutes: number;
+    diagnosisCorrect?: boolean;
     recalledMemoryIds: string[];
     allowDuplicate?: boolean;
     escalateToBand?: boolean;
@@ -63,16 +64,29 @@ export const api = {
   knowledge: (refresh = false) =>
     request<TeamKnowledge>(`/api/knowledge${refresh ? '?refresh=true' : ''}`),
   memories: (service = 'all', severity = 'all') =>
-    request<{ memories: StoredMemoryMeta[]; total: number; services: string[] }>(
+    request<{ memories: StoredMemoryMeta[]; total: number; services: string[]; source?: string }>(
       `/api/memories?service=${encodeURIComponent(service)}&severity=${encodeURIComponent(severity)}`
     ),
   analytics: () => request<AnalyticsResponse>('/api/analytics'),
-  seed: () =>
+  seed: (adminToken?: string) =>
     request<{ seeded: { syncedCount: number; total: number; mode: string; errors: string[] } }>(
       '/api/seed',
-      { method: 'POST' }
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(adminToken ? { 'x-admin-token': adminToken } : {}),
+        },
+      }
     ),
-  reset: () => request<{ status: string }>('/api/reset', { method: 'POST' }),
+  reset: (adminToken?: string) =>
+    request<{ status: string }>('/api/reset', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(adminToken ? { 'x-admin-token': adminToken } : {}),
+      },
+    }),
   bandStatus: () => request<BandStatusResponse>('/api/band/status'),
   bandDispatch: (payload: {
     service: string;

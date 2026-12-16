@@ -4,6 +4,7 @@ import type { BandStatusResponse, StoredMemoryMeta } from '../types';
 
 interface Props {
   memories: StoredMemoryMeta[];
+  memoriesSource?: string;
   services: string[];
   serviceFilter: string;
   severityFilter: string;
@@ -14,6 +15,7 @@ interface Props {
 
 export function TimelineAndBandView({
   memories,
+  memoriesSource,
   services,
   serviceFilter,
   severityFilter,
@@ -68,12 +70,15 @@ export function TimelineAndBandView({
                 : 'border-transparent text-mut hover:text-pri'
             }`}
           >
-            Band AI Desktop ({bandStatus?.dispatches.length ?? 0} dispatches)
+            Band AI Desktop (Preview · {bandStatus?.dispatches.length ?? 0})
           </button>
         </div>
 
         {subTab === 'timeline' && (
           <div className="flex flex-wrap items-center gap-2.5">
+            {memoriesSource && (
+              <span className="text-mut text-[11px]">Source: {memoriesSource}</span>
+            )}
             <div className="relative">
               <Search className="text-mut pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5" />
               <input
@@ -177,11 +182,10 @@ export function TimelineAndBandView({
           <div className="surface-card space-y-5 rounded-lg p-6">
             <div className="divider-line flex items-start justify-between gap-4 border-b pb-4">
               <div>
-                <h3 className="text-pri text-sm font-medium">Band AI Desktop Bridge</h3>
+                <h3 className="text-pri text-sm font-medium">Band AI Desktop Bridge (Preview)</h3>
                 <p className="text-mut mt-0.5 text-xs">
-                  {bandStatus?.mode === 'band-live'
-                    ? `Connected · ${bandStatus.roomId}`
-                    : 'Preview mode (ready for BAND_API_KEY & BAND_ROOM_ID)'}
+                  Preview integration — add BAND_API_KEY &amp; BAND_ROOM_ID to test live delivery to{' '}
+                  {bandStatus?.baseUrl || 'https://app.band.ai'}
                 </p>
               </div>
               <button

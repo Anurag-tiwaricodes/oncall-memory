@@ -18,6 +18,7 @@ export function ResolveForm({ rawLog, analysis, onRetained }: Props) {
   const [failedStep, setFailedStep] = useState('');
   const [outcome, setOutcome] = useState<'worked' | 'failed' | 'partial'>('worked');
   const [mttrMinutes, setMttrMinutes] = useState(analysis.estimatedMttrMinutes);
+  const [diagnosisCorrect, setDiagnosisCorrect] = useState(true);
   const [customerImpact, setCustomerImpact] = useState('Production SLA impact mitigated');
   const [escalateToBand, setEscalateToBand] = useState(false);
   const [allowDuplicate, setAllowDuplicate] = useState(false);
@@ -45,6 +46,7 @@ export function ResolveForm({ rawLog, analysis, onRetained }: Props) {
         failedSteps: failedStep.trim() ? [failedStep.trim()] : [],
         outcome,
         mttrMinutes: Number(mttrMinutes) || 10,
+        diagnosisCorrect,
         recalledMemoryIds: analysis.memoriesUsed.map((m) => m.id),
         allowDuplicate,
         escalateToBand,
@@ -151,11 +153,20 @@ export function ResolveForm({ rawLog, analysis, onRetained }: Props) {
           <label className="inline-flex cursor-pointer items-center gap-2">
             <input
               type="checkbox"
+              checked={diagnosisCorrect}
+              onChange={(e) => setDiagnosisCorrect(e.target.checked)}
+              className="accent-emerald-500"
+            />
+            Was the diagnosis correct?
+          </label>
+          <label className="inline-flex cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
               checked={escalateToBand}
               onChange={(e) => setEscalateToBand(e.target.checked)}
               className="accent-emerald-500"
             />
-            Notify Band Desktop War Room
+            Notify Band Desktop War Room (preview)
           </label>
           {error?.includes('Duplicate') && (
             <label className="inline-flex cursor-pointer items-center gap-2 text-amber-500">

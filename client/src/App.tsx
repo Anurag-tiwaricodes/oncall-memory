@@ -75,6 +75,7 @@ export function App() {
   const [knowledge, setKnowledge] = useState<TeamKnowledge | null>(null);
   const [knowledgeLoading, setKnowledgeLoading] = useState(false);
   const [memories, setMemories] = useState<StoredMemoryMeta[]>([]);
+  const [memoriesSource, setMemoriesSource] = useState<string>('local-store');
   const [memoryServices, setMemoryServices] = useState<string[]>([]);
   const [serviceFilter, setServiceFilter] = useState('all');
   const [severityFilter, setSeverityFilter] = useState('all');
@@ -97,6 +98,7 @@ export function App() {
       setDemoStages(s.demoStages);
       setAnalytics(a);
       setMemories(m.memories);
+      setMemoriesSource(m.source || 'local-store');
       setMemoryServices(m.services);
       setBandStatus(b);
       if (s.samples.length > 0 && !rawLog) {
@@ -120,6 +122,7 @@ export function App() {
       .memories(serviceFilter, severityFilter)
       .then((m) => {
         setMemories(m.memories);
+        setMemoriesSource(m.source || 'local-store');
         setMemoryServices(m.services);
       })
       .catch(() => {});
@@ -222,19 +225,61 @@ export function App() {
       await refreshAll();
       await loadKnowledge(true);
     } catch (err) {
-      setBannerMsg(err instanceof Error ? err.message : 'Seed failed.');
+      const msg = err instanceof Error ? err.message : 'Seed failed.';
+      if (msg.includes('Forbidden')) {
+        const token = window.prompt('Admin action protected. Enter ADMIN_TOKEN:');
+        if (token) {
+          try {
+            const res = await api.seed(token);
+            setBannerMsg(
+              `Seeded ${res.seeded.total} incidents (${res.seeded.syncedCount} synced to ${res.seeded.mode}).`
+            );
+            await refreshAll();
+            await loadKnowledge(true);
+          } catch (retryErr) {
+            setBannerMsg(retryErr instanceof Error ? retryErr.message : 'Seed failed.');
+          }
+        } else {
+          setBannerMsg(msg);
+        }
+      } else {
+        setBannerMsg(msg);
+      }
     } finally {
       setSeeding(false);
     }
   };
 
   const handleReset = async () => {
-    await api.reset();
-    setAnalysis(null);
-    setCompareResult(null);
-    setKnowledge(null);
-    setBannerMsg('Local incident timeline reset to 0 (cold-start state ready).');
-    await refreshAll();
+    try {
+      await api.reset();
+      setAnalysis(null);
+      setCompareResult(null);
+      setKnowledge(null);
+      setBannerMsg('Local incident timeline reset to 0 (cold-start state ready).');
+      await refreshAll();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Reset failed.';
+      if (msg.includes('Forbidden')) {
+        const token = window.prompt('Admin action protected. Enter ADMIN_TOKEN:');
+        if (token) {
+          try {
+            await api.reset(token);
+            setAnalysis(null);
+            setCompareResult(null);
+            setKnowledge(null);
+            setBannerMsg('Local incident timeline reset to 0 (cold-start state ready).');
+            await refreshAll();
+          } catch (retryErr) {
+            setBannerMsg(retryErr instanceof Error ? retryErr.message : 'Reset failed.');
+          }
+        } else {
+          setBannerMsg(msg);
+        }
+      } else {
+        setBannerMsg(msg);
+      }
+    }
   };
 
   const handleEscalateToBand = async () => {
@@ -751,6 +796,7 @@ export function App() {
           {activeTab === 'timeline' && (
             <TimelineAndBandView
               memories={memories}
+              memoriesSource={memoriesSource}
               services={memoryServices}
               serviceFilter={serviceFilter}
               severityFilter={severityFilter}
