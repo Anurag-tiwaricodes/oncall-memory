@@ -20,8 +20,9 @@
       "accuracyPercent": 46,
       "usedMemoryCount": 0,
       "recalledMemoryIds": [],
-      "resolvedAt": "2026-12-01T07:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-01T14:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-002",
@@ -43,8 +44,9 @@
       "accuracyPercent": 49,
       "usedMemoryCount": 0,
       "recalledMemoryIds": [],
-      "resolvedAt": "2026-12-02T07:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-02T14:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-003",
@@ -66,8 +68,9 @@
       "accuracyPercent": 52,
       "usedMemoryCount": 0,
       "recalledMemoryIds": [],
-      "resolvedAt": "2026-12-03T09:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-03T16:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-004",
@@ -89,8 +92,9 @@
       "accuracyPercent": 55,
       "usedMemoryCount": 1,
       "recalledMemoryIds": [],
-      "resolvedAt": "2026-12-04T07:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-04T14:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-005",
@@ -112,8 +116,9 @@
       "accuracyPercent": 61,
       "usedMemoryCount": 1,
       "recalledMemoryIds": [],
-      "resolvedAt": "2026-12-05T07:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-05T14:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-006",
@@ -137,8 +142,9 @@
       "recalledMemoryIds": [
         "inc-seed-001"
       ],
-      "resolvedAt": "2026-12-06T07:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-06T14:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-007",
@@ -162,8 +168,9 @@
       "recalledMemoryIds": [
         "inc-seed-002"
       ],
-      "resolvedAt": "2026-12-07T03:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-07T10:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-008",
@@ -185,8 +192,9 @@
       "accuracyPercent": 71,
       "usedMemoryCount": 2,
       "recalledMemoryIds": [],
-      "resolvedAt": "2026-12-07T23:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-08T06:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-009",
@@ -209,8 +217,9 @@
         "inc-seed-001",
         "inc-seed-006"
       ],
-      "resolvedAt": "2026-12-08T19:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-09T02:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-010",
@@ -234,8 +243,9 @@
       "recalledMemoryIds": [
         "inc-seed-005"
       ],
-      "resolvedAt": "2026-12-09T15:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-09T22:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-011",
@@ -257,8 +267,9 @@
       "recalledMemoryIds": [
         "inc-seed-004"
       ],
-      "resolvedAt": "2026-12-10T07:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-10T14:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-012",
@@ -283,8 +294,9 @@
         "inc-seed-002",
         "inc-seed-007"
       ],
-      "resolvedAt": "2026-12-10T23:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-11T06:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-013",
@@ -307,8 +319,9 @@
         "inc-seed-007",
         "inc-seed-008"
       ],
-      "resolvedAt": "2026-12-11T15:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-11T22:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-014",
@@ -330,8 +343,9 @@
       "recalledMemoryIds": [
         "inc-seed-003"
       ],
-      "resolvedAt": "2026-12-12T07:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-12T14:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-015",
@@ -354,8 +368,9 @@
         "inc-seed-001",
         "inc-seed-009"
       ],
-      "resolvedAt": "2026-12-12T19:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-13T02:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-016",
@@ -377,8 +392,9 @@
       "recalledMemoryIds": [
         "inc-seed-005"
       ],
-      "resolvedAt": "2026-12-13T07:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-13T14:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-017",
@@ -401,8 +417,9 @@
         "inc-seed-006",
         "inc-seed-004"
       ],
-      "resolvedAt": "2026-12-13T17:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-14T00:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-018",
@@ -424,8 +441,9 @@
       "recalledMemoryIds": [
         "inc-seed-008"
       ],
-      "resolvedAt": "2026-12-14T03:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-14T10:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-019",
@@ -447,8 +465,9 @@
       "recalledMemoryIds": [
         "inc-seed-010"
       ],
-      "resolvedAt": "2026-12-14T13:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-14T20:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-020",
@@ -472,8 +491,9 @@
         "inc-seed-009",
         "inc-seed-015"
       ],
-      "resolvedAt": "2026-12-14T21:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-15T04:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-021",
@@ -496,8 +516,9 @@
         "inc-seed-007",
         "inc-seed-013"
       ],
-      "resolvedAt": "2026-12-15T05:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-15T12:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-022",
@@ -521,8 +542,9 @@
         "inc-seed-005",
         "inc-seed-016"
       ],
-      "resolvedAt": "2026-12-15T13:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-15T20:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-023",
@@ -545,8 +567,9 @@
         "inc-seed-004",
         "inc-seed-011"
       ],
-      "resolvedAt": "2026-12-15T19:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-16T02:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-024",
@@ -569,8 +592,9 @@
         "inc-seed-003",
         "inc-seed-014"
       ],
-      "resolvedAt": "2026-12-16T01:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-16T08:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     },
     {
       "id": "seed-025",
@@ -593,8 +617,9 @@
         "inc-seed-008",
         "inc-seed-018"
       ],
-      "resolvedAt": "2026-12-16T05:56:47.908Z",
-      "hindsightSynced": true
+      "resolvedAt": "2026-12-16T12:54:00.297Z",
+      "hindsightSynced": true,
+      "isSyntheticSeed": true
     }
   ],
   "memories": [
@@ -617,7 +642,7 @@
         "outcome:worked"
       ],
       "timesHelped": 0,
-      "createdAt": "2026-12-16T05:56:47.908Z",
+      "createdAt": "2026-12-16T12:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -639,7 +664,7 @@
         "outcome:worked"
       ],
       "timesHelped": 0,
-      "createdAt": "2026-12-16T01:56:47.908Z",
+      "createdAt": "2026-12-16T08:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -661,7 +686,7 @@
         "outcome:worked"
       ],
       "timesHelped": 0,
-      "createdAt": "2026-12-15T19:56:47.908Z",
+      "createdAt": "2026-12-16T02:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -682,8 +707,8 @@
         "category:Bad Deploy Rollback",
         "outcome:worked"
       ],
-      "timesHelped": 1,
-      "createdAt": "2026-12-15T13:56:47.908Z",
+      "timesHelped": 0,
+      "createdAt": "2026-12-15T20:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -704,8 +729,8 @@
         "category:Third-Party Rate Limit",
         "outcome:worked"
       ],
-      "timesHelped": 1,
-      "createdAt": "2026-12-15T05:56:47.908Z",
+      "timesHelped": 0,
+      "createdAt": "2026-12-15T12:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -726,8 +751,8 @@
         "category:DB Connection Pool Exhaustion",
         "outcome:worked"
       ],
-      "timesHelped": 1,
-      "createdAt": "2026-12-14T21:56:47.908Z",
+      "timesHelped": 0,
+      "createdAt": "2026-12-15T04:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -748,8 +773,8 @@
         "category:Cache Memory Exhaustion",
         "outcome:worked"
       ],
-      "timesHelped": 1,
-      "createdAt": "2026-12-14T13:56:47.908Z",
+      "timesHelped": 0,
+      "createdAt": "2026-12-14T20:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -770,8 +795,8 @@
         "category:DNS Misconfiguration",
         "outcome:worked"
       ],
-      "timesHelped": 2,
-      "createdAt": "2026-12-14T03:56:47.908Z",
+      "timesHelped": 1,
+      "createdAt": "2026-12-14T10:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -792,8 +817,8 @@
         "category:Disk Exhaustion",
         "outcome:worked"
       ],
-      "timesHelped": 2,
-      "createdAt": "2026-12-13T17:56:47.908Z",
+      "timesHelped": 0,
+      "createdAt": "2026-12-14T00:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -814,8 +839,8 @@
         "category:Bad Deploy Rollback",
         "outcome:worked"
       ],
-      "timesHelped": 2,
-      "createdAt": "2026-12-13T07:56:47.908Z",
+      "timesHelped": 1,
+      "createdAt": "2026-12-13T14:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -836,8 +861,8 @@
         "category:DB Connection Pool Exhaustion",
         "outcome:worked"
       ],
-      "timesHelped": 2,
-      "createdAt": "2026-12-12T19:56:47.908Z",
+      "timesHelped": 1,
+      "createdAt": "2026-12-13T02:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -858,8 +883,8 @@
         "category:TLS Certificate Expiry",
         "outcome:worked"
       ],
-      "timesHelped": 3,
-      "createdAt": "2026-12-12T07:56:47.908Z",
+      "timesHelped": 1,
+      "createdAt": "2026-12-12T14:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -880,8 +905,8 @@
         "category:Third-Party Rate Limit",
         "outcome:worked"
       ],
-      "timesHelped": 3,
-      "createdAt": "2026-12-11T15:56:47.908Z",
+      "timesHelped": 1,
+      "createdAt": "2026-12-11T22:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -902,8 +927,8 @@
         "category:Memory Leak",
         "outcome:worked"
       ],
-      "timesHelped": 3,
-      "createdAt": "2026-12-10T23:56:47.908Z",
+      "timesHelped": 0,
+      "createdAt": "2026-12-11T06:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -924,8 +949,8 @@
         "category:Kafka Consumer Lag",
         "outcome:worked"
       ],
-      "timesHelped": 3,
-      "createdAt": "2026-12-10T07:56:47.908Z",
+      "timesHelped": 1,
+      "createdAt": "2026-12-10T14:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -946,8 +971,8 @@
         "category:Cache Memory Exhaustion",
         "outcome:worked"
       ],
-      "timesHelped": 4,
-      "createdAt": "2026-12-09T15:56:47.908Z",
+      "timesHelped": 1,
+      "createdAt": "2026-12-09T22:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -968,8 +993,8 @@
         "category:DB Connection Pool Exhaustion",
         "outcome:worked"
       ],
-      "timesHelped": 4,
-      "createdAt": "2026-12-08T19:56:47.908Z",
+      "timesHelped": 2,
+      "createdAt": "2026-12-09T02:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -990,8 +1015,8 @@
         "category:DNS Misconfiguration",
         "outcome:worked"
       ],
-      "timesHelped": 4,
-      "createdAt": "2026-12-07T23:56:47.908Z",
+      "timesHelped": 3,
+      "createdAt": "2026-12-08T06:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -1012,8 +1037,8 @@
         "category:Third-Party Rate Limit",
         "outcome:worked"
       ],
-      "timesHelped": 4,
-      "createdAt": "2026-12-07T03:56:47.908Z",
+      "timesHelped": 3,
+      "createdAt": "2026-12-07T10:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -1034,8 +1059,8 @@
         "category:Disk Exhaustion",
         "outcome:worked"
       ],
-      "timesHelped": 5,
-      "createdAt": "2026-12-06T07:56:47.908Z",
+      "timesHelped": 2,
+      "createdAt": "2026-12-06T14:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -1056,8 +1081,8 @@
         "category:Bad Deploy Rollback",
         "outcome:worked"
       ],
-      "timesHelped": 5,
-      "createdAt": "2026-12-05T07:56:47.908Z",
+      "timesHelped": 3,
+      "createdAt": "2026-12-05T14:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -1078,8 +1103,8 @@
         "category:Kafka Consumer Lag",
         "outcome:worked"
       ],
-      "timesHelped": 5,
-      "createdAt": "2026-12-04T07:56:47.908Z",
+      "timesHelped": 3,
+      "createdAt": "2026-12-04T14:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -1100,8 +1125,8 @@
         "category:TLS Certificate Expiry",
         "outcome:worked"
       ],
-      "timesHelped": 5,
-      "createdAt": "2026-12-03T09:56:47.908Z",
+      "timesHelped": 2,
+      "createdAt": "2026-12-03T16:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -1122,8 +1147,8 @@
         "category:Memory Leak",
         "outcome:worked"
       ],
-      "timesHelped": 6,
-      "createdAt": "2026-12-02T07:56:47.908Z",
+      "timesHelped": 2,
+      "createdAt": "2026-12-02T14:54:00.297Z",
       "hindsightSynced": true
     },
     {
@@ -1144,123 +1169,167 @@
         "category:DB Connection Pool Exhaustion",
         "outcome:worked"
       ],
-      "timesHelped": 6,
-      "createdAt": "2026-12-01T07:56:47.908Z",
+      "timesHelped": 5,
+      "createdAt": "2026-12-01T14:54:00.297Z",
       "hindsightSynced": true
     }
   ],
   "knowledge": {
-    "generatedAt": "2026-12-16T09:34:43.876Z",
+    "generatedAt": "2026-12-16T14:54:37.802Z",
     "source": "hindsight-reflect",
-    "reflectionMarkdown": "### 1. Top Recurring Failure Patterns\n\n*   **DB Connection Pool Exhaustion:** Highly frequent (e.g., Incident #1, #9, #15, #20). **Affected Services:** `checkout-api`, `postgres-primary`. **Warning Signals:** HikariCP connection timeouts in logs, active connections hitting pool limits, and high database latency (sequential scans).\n*   **Kafka Consumer Lag:** Frequent (e.g., Incident #4, #11, #17, #23). **Affected Services:** `kafka-orders-consumer`. **Warning Signals:** High consumer lag metrics, `JsonParseException`/`DeserializationException` in logs, and consumer rebalance storms.\n*   **TLS Certificate Expiry:** Critical (e.g., Incident #3, #14, #24). **Affected Services:** `edge-ingress`. **Warning Signals:** 502 Bad Gateway errors, SSL handshake failures, and approaching certificate expiration dates.\n*   **Cache Memory Exhaustion:** Recurring (e.g., Incident #10, #19). **Affected Services:** `redis-session-cluster`. **Warning Signals:** `OOM command not allowed`, high eviction rates, and increased session validation latency.\n*   **Bad Deploy/Rollback:** Recurrent (e.g., Incident #5, #16, #22). **Affected Services:** `auth-gateway`, `checkout-api`. **Warning Signals:** Spike in 401/500 errors immediately following code deployment.\n*   **DNS Misconfiguration:** Frequent (e.g., Incident #8, #18, #25). **Affected Services:** `notif-dispatcher`, `auth-gateway`. **Warning Signals:** `i/o timeout` for DNS lookups (UDP), intermittent 500 errors.\n\n### 2. Riskiest Services (Ranked by incident count)\n\n1.  **checkout-api:** Highest frequency (multiple SEV-1 incidents related to DB saturation and bad deploys). Average MTTR: ~20 mins.\n2.  **kafka-orders-consumer:** High frequency due to consumer lag and disk exhaustion. Average MTTR: ~15 mins.\n3.  **edge-ingress:** Consistent issues with TLS certificate management. Average MTTR: ~21 mins.\n4.  **payments-worker:** Frequent rate-limiting and memory leak incidents. Average MTTR: ~25 mins.\n5.  **notif-dispatcher:** Frequent DNS/rate-limiting issues. Average MTTR: ~18 mins.\n\n### 3. Highest-Success Remediation Fixes\n\n*   **DB Pool Tuning:** Adjusting `maximumPoolSize`, terminating idle-in-transaction PIDs, and routing via PgBouncer (6432). Success Rate: Very High. MTTR: ~6-19 mins.\n*   **Fast Rollback:** Using `kubectl argo rollouts undo`. Success Rate: High. MTTR: ~8 mins.\n*   **Cache Policy Tuning:** Switching to `volatile-lru` and setting TTLs. Success Rate: High. MTTR: ~22 mins.\n*   **DNS Patching:** Applying `ndots:2` configuration. Success Rate: High. MTTR: ~7 mins.\n\n### 4. Actionable Runbooks & Failed Steps to Avoid\n\n#### Failure: DB Connection Pool Exhaustion\n*   **Fix:** `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE state = 'idle in transaction' AND state_change < NOW() - INTERVAL '60 seconds';`\n*   **Fix:** `CREATE INDEX CONCURRENTLY idx_promo_coupons_code_lower ON promo_coupons (code_lower);`\n*   **Avoid:** Restarting pods without draining PgBouncer (causes thundering herd).\n\n#### Failure: TLS Certificate Expiry\n*   **Fix:** `kubectl rollout restart deploy/envoy-edge-ingress -n ingress`\n*   **Avoid:** Manually generating self-signed certificates (rejected by mTLS).\n\n#### Failure: Kafka Consumer Lag\n*   **Fix:** Enable DLQ routing for `DeserializationException` or `JsonParseException`.\n*   **Avoid:** Increasing partition count mid-incident (breaks ordering).\n\n#### Failure: Cache Memory Exhaustion (Redis)\n*   **Fix:** `redis-cli --cluster failover` (on healthy replica); `maxmemory-policy volatile-lru`.\n*   **Avoid:** `FLUSHALL` (wipes all active customer sessions).\n\n#### Failure: DNS Misconfiguration\n*   **Fix:** Update `dnsConfig` in Helm values to set `ndots: 2`.\n*   **Avoid:** Restarting pods without addressing underlying conntrack pressure.",
+    "reflectionMarkdown": "### 1. Top Recurring Failure Patterns\n\n*   **DB Connection Pool Exhaustion**\n    *   **Frequency:** 5 incidents.\n    *   **Affected Services:** `checkout-api`, `postgres-primary`.\n    *   **Early Warning Signals:** HikariPool connection timeout errors, FATAL PostgreSQL connection slot errors, and slow query logs (e.g., sequential scans > 4s).\n*   **Kafka Consumer Lag**\n    *   **Frequency:** 5 incidents.\n    *   **Affected Services:** `kafka-orders-consumer`.\n    *   **Early Warning Signals:** `Failing JoinGroup` logs, `max.poll.interval.ms` exceeded warnings, and `JsonParseException` or `DeserializationException` errors.\n*   **TLS Certificate Expiry**\n    *   **Frequency:** 4 incidents.\n    *   **Affected Services:** `edge-ingress`.\n    *   **Early Warning Signals:** 502 Bad Gateway errors, `CERTIFICATE_VERIFY_FAILED` logs, and expired x509 certificate timestamps.\n*   **Third-Party Rate Limit**\n    *   **Frequency:** 4 incidents.\n    *   **Affected Services:** `payments-worker`, `notif-dispatcher`.\n    *   **Early Warning Signals:** HTTP 429 Too Many Requests logs and bursts in renewal or reminder job execution.\n*   **DNS Misconfiguration**\n    *   **Frequency:** 4 incidents.\n    *   **Affected Services:** `notif-dispatcher`, `auth-gateway`.\n    *   **Early Warning Signals:** `i/o timeout` logs for external lookups and intermittent NXDOMAIN errors.\n*   **Cache Memory Exhaustion**\n    *   **Frequency:** 3 incidents.\n    *   **Affected Services:** `redis-session-cluster`.\n    *   **Early Warning Signals:** OOM command errors, eviction of keys, and `keyspace_hit_ratio` drops.\n*   **Bad Deploy Rollback**\n    *   **Frequency:** 3 incidents.\n    *   **Affected Services:** `auth-gateway`, `checkout-api`.\n    *   **Early Warning Signals:** Latency spikes immediately following binary or config deployments.\n*   **Memory Leak**\n    *   **Frequency:** 3 incidents.\n    *   **Affected Services:** `payments-worker`.\n    *   **Early Warning Signals:** OOMKilled pod restarts and `java.lang.OutOfMemoryError: Java heap space`.\n*   **Disk Exhaustion**\n    *   **Frequency:** 3 incidents.\n    *   **Affected Services:** `postgres-primary`, `kafka-orders-consumer`.\n    *   **Early Warning Signals:** WAL disk capacity alerts and high disk usage on `/var/lib/kafka/data`.\n\n### 2. Riskiest Services\n\n| Service | Incident Count | Average MTTR (Est.) |\n| :--- | :---: | :---: |\n| `checkout-api` | 6 | 21 mins |\n| `payments-worker` | 5 | 22 mins |\n| `notif-dispatcher` | 5 | 13 mins |\n| `kafka-orders-consumer` | 4 | 15 mins |\n| `edge-ingress` | 4 | 18 mins |\n| `redis-session-cluster` | 3 | 12 mins |\n| `auth-gateway` | 3 | 16 mins |\n| `postgres-primary` | 3 | 14 mins |\n\n### 3. Highest-Success Remediation Fixes\n\n*   **DB Indexing:** `CREATE INDEX CONCURRENTLY` for unindexed scans (100% success; 10 min MTTR).\n*   **Rate Limiter Implementation:** `Resilience4j` or token-bucket throttling (100% success; ~10-15 min MTTR).\n*   **Argo Rollouts Undo:** Automated rollback for bad deployments (100% success; 5-8 min MTTR).\n*   **DNS ndots Patch:** Setting `ndots: 2` in Helm/ConfigMaps (100% success; ~7 min MTTR).\n\n### 4. Actionable Runbooks\n\n#### Failure Type: DB Connection Pool Exhaustion\n*   **Actionable Steps:**\n    *   `pg_terminate_backend(<pid>)` for blocking queries.\n    *   Ensure all services route through PgBouncer port `6432`.\n    *   Create missing indexes concurrently: `CREATE INDEX CONCURRENTLY <index_name> ON <table> (<column>);`\n*   **Failed Steps to Avoid:** Do NOT restart application pods without draining PgBouncer; it triggers a thundering herd effect.\n\n#### Failure Type: TLS Certificate Expiry\n*   **Actionable Steps:**\n    *   Update issuer annotations: `kubectl annotate ingress <ingress-name> cert-manager.io/cluster-issuer=vault-prod --overwrite`\n    *   Restart deployment to force SDS reload: `kubectl rollout restart deploy/<deployment-name> -n <namespace>`\n*   **Failed Steps to Avoid:** Do NOT regenerate self-signed certificates manually; they are rejected by strict mTLS peers.\n\n#### Failure Type: Kafka Consumer Lag\n*   **Actionable Steps:**\n    *   Route poison-pill messages to a DLQ: `orders.events.dlq`\n    *   Skip blocked offsets using offset management tools.\n*   **Failed Steps to Avoid:** Do NOT increase partition counts during an incident as it breaks ordering guarantees.\n\n#### Failure Type: Cache Memory Exhaustion\n*   **Actionable Steps:**\n    *   Set `maxmemory-policy` to `volatile-lru`.\n    *   Enforce TTLs on session tokens.\n*   **Failed Steps to Avoid:** Do NOT execute `FLUSHALL` on Redis shards; it clears all active customer sessions.\n\n#### Failure Type: Memory Leak\n*   **Actionable Steps:**\n    *   Switch to a bounded cache (e.g., Caffeine `maximumSize=2000`).\n    *   Add `try-finally ReferenceCountUtil.release()` for byte buffers.\n*   **Failed Steps to Avoid:** Do NOT rely solely on increasing container memory limits or replica counts, as leaks will eventually overwhelm added capacity.",
     "recurringPatterns": [
       {
         "pattern": "DB Connection Pool Exhaustion",
-        "frequency": "Highly frequent",
+        "frequency": "5 incidents",
         "affectedServices": [
           "checkout-api",
           "postgres-primary"
         ],
-        "signal": "HikariCP connection timeouts in logs, active connections hitting pool limits, and high database latency (sequential scans)"
+        "signal": "HikariPool connection timeout errors, FATAL PostgreSQL connection slot errors, and slow query logs"
       },
       {
         "pattern": "Kafka Consumer Lag",
-        "frequency": "Frequent",
+        "frequency": "5 incidents",
         "affectedServices": [
           "kafka-orders-consumer"
         ],
-        "signal": "High consumer lag metrics, JsonParseException/DeserializationException in logs, and consumer rebalance storms"
+        "signal": "Failing JoinGroup logs, max.poll.interval.ms exceeded warnings, and JsonParseException or DeserializationException errors"
       },
       {
         "pattern": "TLS Certificate Expiry",
-        "frequency": "Critical",
+        "frequency": "4 incidents",
         "affectedServices": [
           "edge-ingress"
         ],
-        "signal": "502 Bad Gateway errors, SSL handshake failures, and approaching certificate expiration dates"
+        "signal": "502 Bad Gateway errors, CERTIFICATE_VERIFY_FAILED logs, and expired x509 certificate timestamps"
       },
       {
-        "pattern": "Cache Memory Exhaustion",
-        "frequency": "Recurring",
+        "pattern": "Third-Party Rate Limit",
+        "frequency": "4 incidents",
         "affectedServices": [
-          "redis-session-cluster"
+          "payments-worker",
+          "notif-dispatcher"
         ],
-        "signal": "OOM command not allowed, high eviction rates, and increased session validation latency"
-      },
-      {
-        "pattern": "Bad Deploy/Rollback",
-        "frequency": "Recurrent",
-        "affectedServices": [
-          "auth-gateway",
-          "checkout-api"
-        ],
-        "signal": "Spike in 401/500 errors immediately following code deployment"
+        "signal": "HTTP 429 Too Many Requests logs and bursts in renewal or reminder job execution"
       },
       {
         "pattern": "DNS Misconfiguration",
-        "frequency": "Frequent",
+        "frequency": "4 incidents",
         "affectedServices": [
           "notif-dispatcher",
           "auth-gateway"
         ],
-        "signal": "i/o timeout for DNS lookups (UDP), intermittent 500 errors"
+        "signal": "i/o timeout logs for external lookups and intermittent NXDOMAIN errors"
+      },
+      {
+        "pattern": "Cache Memory Exhaustion",
+        "frequency": "3 incidents",
+        "affectedServices": [
+          "redis-session-cluster"
+        ],
+        "signal": "OOM command errors, eviction of keys, and keyspace_hit_ratio drops"
+      },
+      {
+        "pattern": "Bad Deploy Rollback",
+        "frequency": "3 incidents",
+        "affectedServices": [
+          "auth-gateway",
+          "checkout-api"
+        ],
+        "signal": "Latency spikes immediately following binary or config deployments"
+      },
+      {
+        "pattern": "Memory Leak",
+        "frequency": "3 incidents",
+        "affectedServices": [
+          "payments-worker"
+        ],
+        "signal": "OOMKilled pod restarts and java.lang.OutOfMemoryError: Java heap space"
+      },
+      {
+        "pattern": "Disk Exhaustion",
+        "frequency": "3 incidents",
+        "affectedServices": [
+          "postgres-primary",
+          "kafka-orders-consumer"
+        ],
+        "signal": "WAL disk capacity alerts and high disk usage on /var/lib/kafka/data"
       }
     ],
     "riskiestServices": [
       {
         "service": "checkout-api",
-        "incidentCount": 4,
-        "avgMttrMinutes": 20,
-        "primaryRisk": "DB saturation and bad deploys"
+        "incidentCount": 6,
+        "avgMttrMinutes": 21,
+        "primaryRisk": "High incident frequency and high MTTR"
+      },
+      {
+        "service": "payments-worker",
+        "incidentCount": 5,
+        "avgMttrMinutes": 22,
+        "primaryRisk": "High MTTR"
+      },
+      {
+        "service": "notif-dispatcher",
+        "incidentCount": 5,
+        "avgMttrMinutes": 13,
+        "primaryRisk": "High incident frequency"
       },
       {
         "service": "kafka-orders-consumer",
         "incidentCount": 4,
         "avgMttrMinutes": 15,
-        "primaryRisk": "Consumer lag and disk exhaustion"
+        "primaryRisk": "Moderate incident frequency"
       },
       {
         "service": "edge-ingress",
-        "incidentCount": 3,
-        "avgMttrMinutes": 21,
-        "primaryRisk": "TLS certificate management"
-      },
-      {
-        "service": "payments-worker",
-        "incidentCount": 2,
-        "avgMttrMinutes": 25,
-        "primaryRisk": "Rate-limiting and memory leak"
-      },
-      {
-        "service": "notif-dispatcher",
-        "incidentCount": 3,
+        "incidentCount": 4,
         "avgMttrMinutes": 18,
-        "primaryRisk": "DNS/rate-limiting issues"
+        "primaryRisk": "Moderate incident frequency"
+      },
+      {
+        "service": "redis-session-cluster",
+        "incidentCount": 3,
+        "avgMttrMinutes": 12,
+        "primaryRisk": "Low incident frequency"
+      },
+      {
+        "service": "auth-gateway",
+        "incidentCount": 3,
+        "avgMttrMinutes": 16,
+        "primaryRisk": "Low incident frequency"
+      },
+      {
+        "service": "postgres-primary",
+        "incidentCount": 3,
+        "avgMttrMinutes": 14,
+        "primaryRisk": "Low incident frequency"
       }
     ],
     "topFixes": [
       {
-        "fix": "DB Pool Tuning",
-        "successRate": 0.95,
+        "fix": "DB Indexing",
+        "successRate": 1,
         "applicableCategory": "Database",
-        "avgMttrMinutes": 12
+        "avgMttrMinutes": 10
       },
       {
-        "fix": "Fast Rollback",
-        "successRate": 0.9,
+        "fix": "Rate Limiter Implementation",
+        "successRate": 1,
+        "applicableCategory": "API/Traffic",
+        "avgMttrMinutes": 12.5
+      },
+      {
+        "fix": "Argo Rollouts Undo",
+        "successRate": 1,
         "applicableCategory": "Deployment",
-        "avgMttrMinutes": 8
+        "avgMttrMinutes": 6.5
       },
       {
-        "fix": "Cache Policy Tuning",
-        "successRate": 0.85,
-        "applicableCategory": "Cache",
-        "avgMttrMinutes": 22
-      },
-      {
-        "fix": "DNS Patching",
-        "successRate": 0.85,
-        "applicableCategory": "Network",
+        "fix": "DNS ndots Patch",
+        "successRate": 1,
+        "applicableCategory": "Networking",
         "avgMttrMinutes": 7
       }
     ],
@@ -1270,11 +1339,12 @@
         "service": "postgres-primary",
         "version": "v1",
         "steps": [
-          "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE state = 'idle in transaction' AND state_change < NOW() - INTERVAL '60 seconds';",
-          "CREATE INDEX CONCURRENTLY idx_promo_coupons_code_lower ON promo_coupons (code_lower);"
+          "pg_terminate_backend(<pid>) for blocking queries",
+          "Ensure all services route through PgBouncer port 6432",
+          "Create missing indexes concurrently"
         ],
         "avoidSteps": [
-          "Restarting pods without draining PgBouncer (causes thundering herd)"
+          "Do NOT restart application pods without draining PgBouncer"
         ],
         "estimatedMttrMinutes": 15
       },
@@ -1283,60 +1353,63 @@
         "service": "edge-ingress",
         "version": "v1",
         "steps": [
-          "kubectl rollout restart deploy/envoy-edge-ingress -n ingress"
+          "Update issuer annotations",
+          "Restart deployment to force SDS reload"
         ],
         "avoidSteps": [
-          "Manually generating self-signed certificates (rejected by mTLS)"
+          "Do NOT regenerate self-signed certificates manually"
         ],
-        "estimatedMttrMinutes": 21
+        "estimatedMttrMinutes": 18
       },
       {
         "failureType": "Kafka Consumer Lag",
         "service": "kafka-orders-consumer",
         "version": "v1",
         "steps": [
-          "Enable DLQ routing for DeserializationException or JsonParseException"
+          "Route poison-pill messages to a DLQ",
+          "Skip blocked offsets using offset management tools"
         ],
         "avoidSteps": [
-          "Increasing partition count mid-incident (breaks ordering)"
+          "Do NOT increase partition counts during an incident"
         ],
         "estimatedMttrMinutes": 15
       },
       {
-        "failureType": "Cache Memory Exhaustion (Redis)",
+        "failureType": "Cache Memory Exhaustion",
         "service": "redis-session-cluster",
         "version": "v1",
         "steps": [
-          "redis-cli --cluster failover (on healthy replica)",
-          "maxmemory-policy volatile-lru"
+          "Set maxmemory-policy to volatile-lru",
+          "Enforce TTLs on session tokens"
         ],
         "avoidSteps": [
-          "FLUSHALL (wipes all active customer sessions)"
+          "Do NOT execute FLUSHALL on Redis shards"
         ],
-        "estimatedMttrMinutes": 22
+        "estimatedMttrMinutes": 12
       },
       {
-        "failureType": "DNS Misconfiguration",
-        "service": "notif-dispatcher",
+        "failureType": "Memory Leak",
+        "service": "payments-worker",
         "version": "v1",
         "steps": [
-          "Update dnsConfig in Helm values to set ndots: 2"
+          "Switch to a bounded cache",
+          "Add try-finally ReferenceCountUtil.release() for byte buffers"
         ],
         "avoidSteps": [
-          "Restarting pods without addressing underlying conntrack pressure"
+          "Do NOT rely solely on increasing container memory limits or replica counts"
         ],
-        "estimatedMttrMinutes": 7
+        "estimatedMttrMinutes": 22
       }
     ],
-    "basedOnFactsCount": 190,
+    "basedOnFactsCount": 257,
     "reflectToolCalls": [
       {
         "tool": "search_observations",
-        "durationMs": 287
+        "durationMs": 531
       },
       {
         "tool": "recall",
-        "durationMs": 341
+        "durationMs": 817
       }
     ]
   },
