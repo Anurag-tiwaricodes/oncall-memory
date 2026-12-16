@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm --prefix api install --omit=dev && npm --prefix client install",
+  "buildCommand": "npm --prefix client run build && ./client/node_modules/.bin/esbuild server/src/app.ts --bundle --platform=node --format=esm --packages=external --outfile=api/_app.mjs",
+  "outputDirectory": "client/dist",
+  "functions": {
+    "api/index.mjs": {
+      "includeFiles": "server/data/**",
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index?__path=/api/$1" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}
