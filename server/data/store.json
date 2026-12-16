@@ -1,0 +1,1344 @@
+{
+  "incidents": [
+    {
+      "id": "seed-001",
+      "incidentNumber": 1,
+      "title": "HikariCP connection pool exhaustion on checkout-api during Meridian Retail flash sale",
+      "service": "checkout-api",
+      "severity": "SEV-1",
+      "category": "DB Connection Pool Exhaustion",
+      "customerImpact": "Meridian Retail checkout 504 timeouts (18% failed orders)",
+      "rawLog": "2026-12-01T14:12:03Z ERROR [checkout-api-7f9b8c-x2k9p] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Connection is not available, request timed out after 30000ms.\nActive=50, Idle=0, Waiting=184, Total=50\norg.postgresql.util.PSQLException: FATAL: remaining connection slots are reserved for non-replication superuser connections",
+      "rootCause": "HikariCP maximumPoolSize=50 per pod x 12 pods exceeded PgBouncer/PostgreSQL max_connections=500 while long-running reporting query held idle-in-transaction locks.",
+      "fixApplied": "Terminate idle-in-transaction PIDs > 60s via pg_terminate_backend, reduce Hikari maximumPoolSize to 18 per pod, and route checkout-api through PgBouncer transaction pool port 6432.",
+      "failedSteps": [
+        "Restarting checkout-api pods without draining PgBouncer (caused thundering herd)"
+      ],
+      "outcome": "worked",
+      "mttrMinutes": 56,
+      "baselineMttrMinutes": 58,
+      "accuracyPercent": 46,
+      "usedMemoryCount": 0,
+      "recalledMemoryIds": [],
+      "resolvedAt": "2026-12-01T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-002",
+      "incidentNumber": 2,
+      "title": "JVM OldGen heap OOMKilled loop in payments-worker",
+      "service": "payments-worker",
+      "severity": "SEV-1",
+      "category": "Memory Leak",
+      "customerImpact": "Apex Health invoice settlement delayed by 40 minutes",
+      "rawLog": "2026-12-02T09:44:19Z FATAL [payments-worker-5c4d7-9m2qz] java.lang.OutOfMemoryError: Java heap space\nGC overhead limit exceeded | heap_used=3.94GB / 4.00GB | pod_restarts=7 in 12m\nat com.acme.payments.pdf.ReceiptBufferCache.put(ReceiptBufferCache.java:142)",
+      "rootCause": "Unbounded in-memory ReceiptBufferCache HashMap retained raw PDF byte[] buffers after Stripe webhook retries.",
+      "fixApplied": "Deploy hotfix switching ReceiptBufferCache to Caffeine bounded cache (maximumSize=2000, expireAfterWrite=10m) and temporarily bump container memory limit to 6Gi.",
+      "failedSteps": [
+        "Doubling replica count only (each replica still OOMKilled within 8 minutes)"
+      ],
+      "outcome": "worked",
+      "mttrMinutes": 52,
+      "baselineMttrMinutes": 55,
+      "accuracyPercent": 49,
+      "usedMemoryCount": 0,
+      "recalledMemoryIds": [],
+      "resolvedAt": "2026-12-02T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-003",
+      "incidentNumber": 3,
+      "title": "Expired internal mTLS leaf certificate on edge-ingress",
+      "service": "edge-ingress",
+      "severity": "SEV-1",
+      "category": "TLS Certificate Expiry",
+      "customerImpact": "All external HTTPS API traffic returning 502 Bad Gateway",
+      "rawLog": "2026-12-03T02:05:11Z ERROR [envoy-edge-ingress-88b4] upstream_reset_before_response_started{connection_failure,TLS_error:268435581:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED}\nx509: certificate has expired or is not yet valid: current time 2026-12-03T02:05:11Z is after 2026-12-03T02:00:00Z",
+      "rootCause": "cert-manager ACME/Vault issuer annotation pointed to deprecated secret edge-tls-v1; new cert renewed in edge-tls-v2 but Envoy SDS watched v1.",
+      "fixApplied": "kubectl annotate ingress edge-api-ingress cert-manager.io/cluster-issuer=vault-prod --overwrite && kubectl rollout restart deploy/envoy-edge-ingress -n ingress",
+      "failedSteps": [
+        "Regenerating self-signed cert manually (rejected by strict mTLS gateway peers)"
+      ],
+      "outcome": "worked",
+      "mttrMinutes": 48,
+      "baselineMttrMinutes": 50,
+      "accuracyPercent": 52,
+      "usedMemoryCount": 0,
+      "recalledMemoryIds": [],
+      "resolvedAt": "2026-12-03T09:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-004",
+      "incidentNumber": 4,
+      "title": "Kafka consumer group rebalance storm and lag spike on kafka-orders-consumer",
+      "service": "kafka-orders-consumer",
+      "severity": "SEV-2",
+      "category": "Kafka Consumer Lag",
+      "customerImpact": "NovaFreight shipment tracking webhooks delayed 25m (lag 412,000 msgs)",
+      "rawLog": "2026-12-04T16:30:41Z WARN [kafka-orders-consumer-3] ConsumerCoordinator - Failing JoinGroup because member exceeded max.poll.interval.ms (300000ms).\nconsumer_lag{topic=\"orders.events.v3\",partition=\"4\"} 108420\nError processing offset 88941203: JsonParseException: Unexpected character ('<' at pos 0)",
+      "rootCause": "Poison-pill XML error payload from legacy ERP partner caused 10x retry backoff per message (>300s), triggering endless Kafka consumer rebalance storm.",
+      "fixApplied": "Enable dead-letter-topic routing for DeserializationException/JsonParseException and advance stuck partition offset or pause poison key in orders.events.dlq.",
+      "failedSteps": [
+        "Increasing partition count mid-incident (broke key ordering guarantees)"
+      ],
+      "outcome": "worked",
+      "mttrMinutes": 44,
+      "baselineMttrMinutes": 49,
+      "accuracyPercent": 55,
+      "usedMemoryCount": 1,
+      "recalledMemoryIds": [],
+      "resolvedAt": "2026-12-04T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-005",
+      "incidentNumber": 5,
+      "title": "Canary deployment v2.19.4 regression on auth-gateway JWT verification",
+      "service": "auth-gateway",
+      "severity": "SEV-1",
+      "category": "Bad Deploy Rollback",
+      "customerImpact": "34% of B2B SSO logins failing with HTTP 401 invalid_token_kid",
+      "rawLog": "2026-12-05T11:18:09Z ERROR [auth-gateway-canary-6d7f] jwks.KeyResolver - Unknown JWK kid=\"prod-rsa-2026-q4\" in cached keyset (last_refresh=1800s ago)\nhttp_requests_total{service=\"auth-gateway\",status=\"401\",version=\"v2.19.4\"} 1482/s",
+      "rootCause": "v2.19.4 switched JWKS cache TTL from 60s to 30m and dropped fallback fetch on unknown kid during key rotation.",
+      "fixApplied": "kubectl argo rollouts undo auth-gateway -n prod (immediate rollback to v2.19.3) and flush Redis jwks:cache key.",
+      "failedSteps": [
+        "Manually patching ConfigMap without rolling back v2.19.4 binary"
+      ],
+      "outcome": "worked",
+      "mttrMinutes": 35,
+      "baselineMttrMinutes": 48,
+      "accuracyPercent": 61,
+      "usedMemoryCount": 1,
+      "recalledMemoryIds": [],
+      "resolvedAt": "2026-12-05T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-006",
+      "incidentNumber": 6,
+      "title": "PostgreSQL WAL disk 98% full on postgres-primary blocking writes",
+      "service": "postgres-primary",
+      "severity": "SEV-1",
+      "category": "Disk Exhaustion",
+      "customerImpact": "All write transactions frozen across checkout-api & payments-worker",
+      "rawLog": "2026-12-06T03:22:14Z PANIC [postgres-primary-0] could not write to file \"pg_wal/xlogtemp.4412\": No space left on device\npg_replication_slots{slot=\"analytics_cdc_debezium\",active=\"false\"} retained_wal_bytes=184GB",
+      "rootCause": "Inactive Debezium analytics replication slot analytics_cdc_debezium prevented PostgreSQL from recycling pg_wal segments.",
+      "fixApplied": "Verify analytics CDC consumer is decommissioned, run SELECT pg_drop_replication_slot('analytics_cdc_debezium'); CHECKPOINT; and expand PVC by 100Gi as buffer.",
+      "failedSteps": [
+        "Manually deleting files inside pg_wal/ (risks irreversible DB corruption)"
+      ],
+      "outcome": "worked",
+      "mttrMinutes": 31,
+      "baselineMttrMinutes": 52,
+      "accuracyPercent": 66,
+      "usedMemoryCount": 2,
+      "recalledMemoryIds": [
+        "inc-seed-001"
+      ],
+      "resolvedAt": "2026-12-06T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-007",
+      "incidentNumber": 7,
+      "title": "Third-party Stripe/Adyen API 429 rate limit cascade in payments-worker",
+      "service": "payments-worker",
+      "severity": "SEV-2",
+      "category": "Third-Party Rate Limit",
+      "customerImpact": "Meridian Retail recurring subscription renewals throttled (22% retry queue)",
+      "rawLog": "2026-12-06T18:05:33Z ERROR [payments-worker-8b2f] GatewayClient - Upstream HTTP 429 Too Many Requests: Retry-After=12s (rate_limit_exceeded)\nretry_storm_multiplier=6.4x | circuit_breaker=CLOSED",
+      "rootCause": "Cron batch fired 12,000 simultaneous renewal requests at :00 UTC with no jitter and aggressive exponential-free retries.",
+      "fixApplied": "Enable token-bucket rate limiter (max 80 req/s) + open circuit breaker on 429 honoring Retry-After with jittered backoff.",
+      "failedSteps": [
+        "Increasing worker concurrency from 16 to 64 (worsened 429 storm)"
+      ],
+      "outcome": "worked",
+      "mttrMinutes": 28,
+      "baselineMttrMinutes": 46,
+      "accuracyPercent": 69,
+      "usedMemoryCount": 2,
+      "recalledMemoryIds": [
+        "inc-seed-002"
+      ],
+      "resolvedAt": "2026-12-07T03:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-008",
+      "incidentNumber": 8,
+      "title": "CoreDNS UDP conntrack table exhaustion causing intermittent DNSNXDOMAIN in notif-dispatcher",
+      "service": "notif-dispatcher",
+      "severity": "SEV-2",
+      "category": "DNS Misconfiguration",
+      "customerImpact": "Transactional OTP emails & SMS delayed 15 minutes for Apex Health",
+      "rawLog": "2026-12-07T10:14:50Z ERROR [notif-dispatcher-44c1] lookup smtp.sendgrid.net on 10.96.0.10:53: dial udp 10.96.0.10:53: i/o timeout\nndots:5 generated 6 search-domain lookups per external hostname",
+      "rootCause": "Default Kubernetes ndots:5 multiplied every external DNS lookup by 6x, exhausting CoreDNS UDP conntrack entries on node-pool-b.",
+      "fixApplied": "Patch notif-dispatcher pod spec dnsConfig options: [{name: \"ndots\", value: \"2\"}] and scale CoreDNS HPA minReplicas=6 with NodeLocal DNSCache.",
+      "failedSteps": [
+        "Restarting notif-dispatcher pods (conntrack pressure remained on nodes)"
+      ],
+      "outcome": "worked",
+      "mttrMinutes": 27,
+      "baselineMttrMinutes": 50,
+      "accuracyPercent": 71,
+      "usedMemoryCount": 2,
+      "recalledMemoryIds": [],
+      "resolvedAt": "2026-12-07T23:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-009",
+      "incidentNumber": 9,
+      "title": "Second HikariCP pool exhaustion on checkout-api after new promotion microservice added",
+      "service": "checkout-api",
+      "severity": "SEV-1",
+      "category": "DB Connection Pool Exhaustion",
+      "customerImpact": "Checkout latency >12s and 503 errors during weekend promo",
+      "rawLog": "2026-12-08T13:45:02Z ERROR [checkout-api-9c12a] HikariPool-1 - Connection is not available, request timed out after 30000ms.\nActive=18, Idle=0, Waiting=95 | postgres-primary max_connections reached by promo-engine bypassing PgBouncer",
+      "rootCause": "New promo-engine connected directly to postgres-primary:5432 instead of PgBouncer:6432, starving checkout-api pool.",
+      "fixApplied": "Recalled Incident #1 PgBouncer rule: switch promo-engine DB_PORT to 6432, terminate idle-in-transaction PIDs, verify checkout-api recovers immediately.",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 19,
+      "baselineMttrMinutes": 56,
+      "accuracyPercent": 76,
+      "usedMemoryCount": 3,
+      "recalledMemoryIds": [
+        "inc-seed-001",
+        "inc-seed-006"
+      ],
+      "resolvedAt": "2026-12-08T19:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-010",
+      "incidentNumber": 10,
+      "title": "Redis cluster OOM & eviction storm in redis-session-cluster",
+      "service": "redis-session-cluster",
+      "severity": "SEV-1",
+      "category": "Cache Memory Exhaustion",
+      "customerImpact": "Users logged out randomly across Meridian Retail & NovaFreight portals",
+      "rawLog": "2026-12-09T08:11:27Z ERROR [redis-session-cluster-2] OOM command not allowed when used memory > 'maxmemory'.\nevicted_keys_per_sec=4200 | keyspace_hit_ratio=0.31",
+      "rootCause": "Auth session tokens stored without TTL when remember_me=true caused unbounded key growth on shard 2.",
+      "fixApplied": "Switch maxmemory-policy to volatile-lru, run non-blocking SCAN + EXPIRE 604800 on orphan sess:* keys without TTL, and enforce TTL=7d in auth-gateway.",
+      "failedSteps": [
+        "FLUSHALL on Redis shard (would wipe all active customer sessions)"
+      ],
+      "outcome": "worked",
+      "mttrMinutes": 22,
+      "baselineMttrMinutes": 48,
+      "accuracyPercent": 78,
+      "usedMemoryCount": 2,
+      "recalledMemoryIds": [
+        "inc-seed-005"
+      ],
+      "resolvedAt": "2026-12-09T15:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-011",
+      "incidentNumber": 11,
+      "title": "Kafka consumer lag on kafka-orders-consumer from malformed UTF-8 webhook payload",
+      "service": "kafka-orders-consumer",
+      "severity": "SEV-2",
+      "category": "Kafka Consumer Lag",
+      "customerImpact": "NovaFreight order confirmation feed 14m behind real-time",
+      "rawLog": "2026-12-09T20:04:11Z WARN [kafka-orders-consumer-1] Failing JoinGroup max.poll.interval.ms exceeded.\nconsumer_lag{topic=\"orders.events.v3\",partition=\"2\"} 94110 | CharacterConversionException at offset 9104421",
+      "rootCause": "Poison-pill non-UTF8 payload in partition 2 triggered synchronous retry loop bypassing DLQ filter.",
+      "fixApplied": "Recalled Incident #4 pattern: route CharacterConversionException directly to orders.events.dlq and skip blocked offset cleanly.",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 16,
+      "baselineMttrMinutes": 44,
+      "accuracyPercent": 81,
+      "usedMemoryCount": 3,
+      "recalledMemoryIds": [
+        "inc-seed-004"
+      ],
+      "resolvedAt": "2026-12-10T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-012",
+      "incidentNumber": 12,
+      "title": "Native off-heap buffer leak in payments-worker PDF generator",
+      "service": "payments-worker",
+      "severity": "SEV-2",
+      "category": "Memory Leak",
+      "customerImpact": "Pod OOMKilled every 25m on payments-worker-v3",
+      "rawLog": "2026-12-10T11:39:02Z FATAL [payments-worker-7a9b] Container killed due to memory usage (cgroup limit 6Gi reached, RSS 5.98Gi while JVM heap only 1.8Gi)\nDirectByteBuffer allocated=3.9GB",
+      "rootCause": "Netty DirectByteBuffer pool leaked off-heap memory when upstream PDF renderer timed out before releasing ReferenceCounted buffers.",
+      "fixApplied": "Set -XX:MaxDirectMemorySize=1536m and add try-finally ReferenceCountUtil.release() around renderer response stream.",
+      "failedSteps": [
+        "Increasing JVM -Xmx (made off-heap cgroup OOM happen faster)"
+      ],
+      "outcome": "worked",
+      "mttrMinutes": 18,
+      "baselineMttrMinutes": 52,
+      "accuracyPercent": 82,
+      "usedMemoryCount": 3,
+      "recalledMemoryIds": [
+        "inc-seed-002",
+        "inc-seed-007"
+      ],
+      "resolvedAt": "2026-12-10T23:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-013",
+      "incidentNumber": 13,
+      "title": "Twilio SMS provider 429 rate limit in notif-dispatcher",
+      "service": "notif-dispatcher",
+      "severity": "SEV-2",
+      "category": "Third-Party Rate Limit",
+      "customerImpact": "Apex Health appointment reminders throttled",
+      "rawLog": "2026-12-10T17:50:19Z ERROR [notif-dispatcher-99d1] TwilioClient - HTTP 429 Too Many Requests: Account concurrency limit exceeded. Retry-After=8s",
+      "rootCause": "Bulk reminder job launched without token-bucket throttling, triggering 429 retry storm.",
+      "fixApplied": "Recalled Incident #7 rate-limit playbook: enable Resilience4j rate limiter (50 req/s) + Retry-After aware backoff.",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 14,
+      "baselineMttrMinutes": 38,
+      "accuracyPercent": 84,
+      "usedMemoryCount": 3,
+      "recalledMemoryIds": [
+        "inc-seed-007",
+        "inc-seed-008"
+      ],
+      "resolvedAt": "2026-12-11T15:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-014",
+      "incidentNumber": 14,
+      "title": "gRPC upstream TLS certificate rotation mismatch on edge-ingress",
+      "service": "edge-ingress",
+      "severity": "SEV-1",
+      "category": "TLS Certificate Expiry",
+      "customerImpact": "Mobile app checkout calls failing with 502 SSL handshake error",
+      "rawLog": "2026-12-11T04:12:44Z ERROR [envoy-edge-ingress-11a2] TLS_error:CERTIFICATE_VERIFY_FAILED x509: certificate has expired on secret edge-grpc-tls",
+      "rootCause": "Envoy SDS file watch missed secret rotation in cert-manager Secret edge-grpc-tls (same SDS watch bug from Incident #3).",
+      "fixApplied": "Recalled Incident #3: trigger cert-manager renewal and restart envoy-edge-ingress SDS deployment to reload rotated cert.",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 11,
+      "baselineMttrMinutes": 48,
+      "accuracyPercent": 87,
+      "usedMemoryCount": 4,
+      "recalledMemoryIds": [
+        "inc-seed-003"
+      ],
+      "resolvedAt": "2026-12-12T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-015",
+      "incidentNumber": 15,
+      "title": "checkout-api DB pool saturation caused by unindexed coupon lookup table scan",
+      "service": "checkout-api",
+      "severity": "SEV-1",
+      "category": "DB Connection Pool Exhaustion",
+      "customerImpact": "Meridian Retail cart apply-coupon endpoint 504ing",
+      "rawLog": "2026-12-11T15:22:08Z ERROR [checkout-api-4f88] HikariPool-1 - Connection is not available, request timed out after 30000ms.\nActive=18, Idle=0, Waiting=212 | SlowQuery: SELECT * FROM promo_coupons WHERE code_lower = $1 (seq scan 4.8s)",
+      "rootCause": "Missing B-tree index on promo_coupons(code_lower) turned 4.8s sequential scans into HikariCP pool starvation across checkout-api.",
+      "fixApplied": "CREATE INDEX CONCURRENTLY idx_promo_coupons_code_lower ON promo_coupons (code_lower); and terminate active queries > 10s.",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 10,
+      "baselineMttrMinutes": 56,
+      "accuracyPercent": 89,
+      "usedMemoryCount": 4,
+      "recalledMemoryIds": [
+        "inc-seed-001",
+        "inc-seed-009"
+      ],
+      "resolvedAt": "2026-12-12T19:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-016",
+      "incidentNumber": 16,
+      "title": "Bad feature-flag deploy v3.4.0 disabling circuit breaker in auth-gateway",
+      "service": "auth-gateway",
+      "severity": "SEV-1",
+      "category": "Bad Deploy Rollback",
+      "customerImpact": "Login latency spiked to 9s when optional audit-log service slowed down",
+      "rawLog": "2026-12-12T07:03:18Z ERROR [auth-gateway-v3.4.0] AuditWebhookClient - SocketTimeoutException: Read timed out after 8000ms (blocking login thread)",
+      "rootCause": "v3.4.0 accidentally set audit.sync=true blocking login responses on synchronous audit webhook.",
+      "fixApplied": "Recalled Incident #5 fast rollback workflow: kubectl argo rollouts undo auth-gateway -n prod immediately (<3m).",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 8,
+      "baselineMttrMinutes": 42,
+      "accuracyPercent": 90,
+      "usedMemoryCount": 4,
+      "recalledMemoryIds": [
+        "inc-seed-005"
+      ],
+      "resolvedAt": "2026-12-13T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-017",
+      "incidentNumber": 17,
+      "title": "Kafka broker disk 94% full from retention override on audit.raw.events",
+      "service": "kafka-orders-consumer",
+      "severity": "SEV-2",
+      "category": "Disk Exhaustion",
+      "customerImpact": "Kafka producer acks timing out on broker-2",
+      "rawLog": "2026-12-12T19:18:55Z ERROR [kafka-broker-2] LogDirFailureChannel - Disk usage 94.8% on /var/lib/kafka/data (topic audit.raw.events retention.ms=-1)",
+      "rootCause": "Topic audit.raw.events had infinite retention (-1) left over from debugging session.",
+      "fixApplied": "kafka-configs.sh --alter --entity-type topics --entity-name audit.raw.events --add-config retention.ms=259200000 (72h) to trigger immediate log segment purge.",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 9,
+      "baselineMttrMinutes": 45,
+      "accuracyPercent": 91,
+      "usedMemoryCount": 4,
+      "recalledMemoryIds": [
+        "inc-seed-006",
+        "inc-seed-004"
+      ],
+      "resolvedAt": "2026-12-13T17:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-018",
+      "incidentNumber": 18,
+      "title": "CoreDNS high latency in auth-gateway after node autoscaler spun up new subnet nodes",
+      "service": "auth-gateway",
+      "severity": "SEV-2",
+      "category": "DNS Misconfiguration",
+      "customerImpact": "OAuth token exchange intermittent 500s",
+      "rawLog": "2026-12-13T06:40:10Z ERROR [auth-gateway-22a1] dial tcp: lookup idp.partner-sso.com on 10.96.0.10:53: i/o timeout (ndots:5)",
+      "rootCause": "Missing ndots:2 dnsConfig on auth-gateway chart triggered UDP conntrack exhaustion (identical to Incident #8 on notif-dispatcher).",
+      "fixApplied": "Apply ndots:2 dnsConfig patch to auth-gateway Helm values and verify CoreDNS conntrack drops immediately.",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 7,
+      "baselineMttrMinutes": 44,
+      "accuracyPercent": 92,
+      "usedMemoryCount": 5,
+      "recalledMemoryIds": [
+        "inc-seed-008"
+      ],
+      "resolvedAt": "2026-12-14T03:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-019",
+      "incidentNumber": 19,
+      "title": "Redis session cluster failover split-brain after AZ maintenance",
+      "service": "redis-session-cluster",
+      "severity": "SEV-1",
+      "category": "Cache Memory Exhaustion",
+      "customerImpact": "Elevated 502s on session validation for 6 minutes",
+      "rawLog": "2026-12-13T16:08:21Z ERROR [redis-session-cluster] CLUSTERDOWN Hash slot not served | master=redis-node-1 unreachable",
+      "rootCause": "Cluster node-timeout=15000ms delayed automatic replica promotion after AZ network partition.",
+      "fixApplied": "Run redis-cli --cluster failover on healthy replica, lower cluster-node-timeout to 5000ms, and confirm all 16384 slots covered.",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 8,
+      "baselineMttrMinutes": 47,
+      "accuracyPercent": 92,
+      "usedMemoryCount": 4,
+      "recalledMemoryIds": [
+        "inc-seed-010"
+      ],
+      "resolvedAt": "2026-12-14T13:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-020",
+      "incidentNumber": 20,
+      "title": "PostgreSQL vacuum wraparound warning & dead tuple bloat on orders table",
+      "service": "postgres-primary",
+      "severity": "SEV-2",
+      "category": "DB Connection Pool Exhaustion",
+      "customerImpact": "Order status polling queries 3x slower on postgres-primary",
+      "rawLog": "2026-12-14T01:15:44Z WARN [postgres-primary-0] autovacuum blocked by long-running idle-in-transaction PID 29184 (age 14h); dead_tuples=18,400,000",
+      "rootCause": "Long-running idle-in-transaction BI query held xmin horizon, blocking autovacuum and inflating checkout query latency.",
+      "fixApplied": "Terminate blocking BI PID via pg_terminate_backend(29184), run VACUUM ANALYZE orders;, set idle_in_transaction_session_timeout=60s.",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 6,
+      "baselineMttrMinutes": 45,
+      "accuracyPercent": 93,
+      "usedMemoryCount": 5,
+      "recalledMemoryIds": [
+        "inc-seed-001",
+        "inc-seed-009",
+        "inc-seed-015"
+      ],
+      "resolvedAt": "2026-12-14T21:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-021",
+      "incidentNumber": 21,
+      "title": "payments-worker 429 throttling during Meridian Retail EU settlement window",
+      "service": "payments-worker",
+      "severity": "SEV-2",
+      "category": "Third-Party Rate Limit",
+      "customerImpact": "EU settlement queue paused temporarily",
+      "rawLog": "2026-12-14T12:02:09Z ERROR [payments-worker-eu-1] HTTP 429 Too Many Requests from Adyen EU endpoint (burst=190 req/s)",
+      "rootCause": "EU worker Helm release missed the token-bucket rate limiter env var RATE_LIMIT_RPS=75 added in Incident #7.",
+      "fixApplied": "Set RATE_LIMIT_RPS=75 in payments-worker-eu ConfigMap and roll out; queue drains cleanly with zero 429s.",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 5,
+      "baselineMttrMinutes": 46,
+      "accuracyPercent": 94,
+      "usedMemoryCount": 5,
+      "recalledMemoryIds": [
+        "inc-seed-007",
+        "inc-seed-013"
+      ],
+      "resolvedAt": "2026-12-15T05:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-022",
+      "incidentNumber": 22,
+      "title": "Bad deploy v2.24.0 in checkout-api missing PgBouncer prepared-statement flag",
+      "service": "checkout-api",
+      "severity": "SEV-1",
+      "category": "Bad Deploy Rollback",
+      "customerImpact": "Checkout 500 errors on every SQL query after v2.24.0 rollout",
+      "rawLog": "2026-12-14T21:10:15Z ERROR [checkout-api-v2.24.0] PSQLException: ERROR: prepared statement \"S_1\" already exists (PgBouncer transaction pooling)",
+      "rootCause": "v2.24.0 upgraded JDBC driver and dropped prepareThreshold=0 required for PgBouncer transaction pooling.",
+      "fixApplied": "Instant rollback to v2.23.9 + add prepareThreshold=0 regression test in checkout-api CI.",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 5,
+      "baselineMttrMinutes": 48,
+      "accuracyPercent": 95,
+      "usedMemoryCount": 5,
+      "recalledMemoryIds": [
+        "inc-seed-001",
+        "inc-seed-005",
+        "inc-seed-016"
+      ],
+      "resolvedAt": "2026-12-15T13:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-023",
+      "incidentNumber": 23,
+      "title": "Kafka consumer lag on kafka-orders-consumer after schema registry v4 rollout",
+      "service": "kafka-orders-consumer",
+      "severity": "SEV-2",
+      "category": "Kafka Consumer Lag",
+      "customerImpact": "Order tracking delay 6 minutes for NovaFreight",
+      "rawLog": "2026-12-15T06:30:00Z WARN [kafka-orders-consumer-0] SerializationException: Unknown magic byte! offset=99812034 lag=62000",
+      "rootCause": "Upstream producer emitted raw JSON to Avro-configured topic; DLQ handler caught and isolated within minutes.",
+      "fixApplied": "Verify DLQ routing active for SerializationException, alert producer team, and monitor lag drain to 0.",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 5,
+      "baselineMttrMinutes": 44,
+      "accuracyPercent": 95,
+      "usedMemoryCount": 5,
+      "recalledMemoryIds": [
+        "inc-seed-004",
+        "inc-seed-011"
+      ],
+      "resolvedAt": "2026-12-15T19:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-024",
+      "incidentNumber": 24,
+      "title": "edge-ingress mTLS cert expiry on partner-webhook endpoint",
+      "service": "edge-ingress",
+      "severity": "SEV-2",
+      "category": "TLS Certificate Expiry",
+      "customerImpact": "Partner webhook callbacks failing TLS handshake",
+      "rawLog": "2026-12-15T14:45:12Z ERROR [envoy-edge-ingress] TLS_error:CERTIFICATE_VERIFY_FAILED on secret partner-webhook-tls",
+      "rootCause": "Cert-manager rotated secret but Envoy SDS needed deployment reload (same known SDS reload quirk).",
+      "fixApplied": "kubectl rollout restart deploy/envoy-edge-ingress -n ingress (resolved in 4 minutes using saved runbook).",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 4,
+      "baselineMttrMinutes": 48,
+      "accuracyPercent": 96,
+      "usedMemoryCount": 6,
+      "recalledMemoryIds": [
+        "inc-seed-003",
+        "inc-seed-014"
+      ],
+      "resolvedAt": "2026-12-16T01:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "seed-025",
+      "incidentNumber": 25,
+      "title": "notif-dispatcher CoreDNS timeout in us-west-2 new node group",
+      "service": "notif-dispatcher",
+      "severity": "SEV-3",
+      "category": "DNS Misconfiguration",
+      "customerImpact": "Minor 3-minute email dispatch spike",
+      "rawLog": "2026-12-16T01:20:05Z WARN [notif-dispatcher-west] dial udp 10.96.0.10:53: i/o timeout on external SMTP lookup",
+      "rootCause": "us-west-2 Helm values file omitted ndots:2 dnsConfig fix from Incident #8.",
+      "fixApplied": "Copy ndots:2 dnsConfig block into us-west-2 values.yaml and apply via ArgoCD.",
+      "failedSteps": [],
+      "outcome": "worked",
+      "mttrMinutes": 4,
+      "baselineMttrMinutes": 46,
+      "accuracyPercent": 96,
+      "usedMemoryCount": 6,
+      "recalledMemoryIds": [
+        "inc-seed-008",
+        "inc-seed-018"
+      ],
+      "resolvedAt": "2026-12-16T05:56:47.908Z",
+      "hindsightSynced": true
+    }
+  ],
+  "memories": [
+    {
+      "id": "inc-seed-025",
+      "documentId": "inc-seed-025",
+      "incidentId": "seed-025",
+      "incidentNumber": 25,
+      "title": "notif-dispatcher CoreDNS timeout in us-west-2 new node group",
+      "service": "notif-dispatcher",
+      "severity": "SEV-3",
+      "category": "DNS Misconfiguration",
+      "outcome": "worked",
+      "mttrMinutes": 4,
+      "summary": "us-west-2 Helm values file omitted ndots:2 dnsConfig fix from Incident #8. -> Fix: Copy ndots:2 dnsConfig block into us-west-2 values.yaml and apply via ArgoCD.",
+      "tags": [
+        "service:notif-dispatcher",
+        "severity:SEV-3",
+        "category:DNS Misconfiguration",
+        "outcome:worked"
+      ],
+      "timesHelped": 0,
+      "createdAt": "2026-12-16T05:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-024",
+      "documentId": "inc-seed-024",
+      "incidentId": "seed-024",
+      "incidentNumber": 24,
+      "title": "edge-ingress mTLS cert expiry on partner-webhook endpoint",
+      "service": "edge-ingress",
+      "severity": "SEV-2",
+      "category": "TLS Certificate Expiry",
+      "outcome": "worked",
+      "mttrMinutes": 4,
+      "summary": "Cert-manager rotated secret but Envoy SDS needed deployment reload (same known SDS reload quirk). -> Fix: kubectl rollout restart deploy/envoy-edge-ingress -n ingress (resolved in 4 minutes using saved runbook).",
+      "tags": [
+        "service:edge-ingress",
+        "severity:SEV-2",
+        "category:TLS Certificate Expiry",
+        "outcome:worked"
+      ],
+      "timesHelped": 0,
+      "createdAt": "2026-12-16T01:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-023",
+      "documentId": "inc-seed-023",
+      "incidentId": "seed-023",
+      "incidentNumber": 23,
+      "title": "Kafka consumer lag on kafka-orders-consumer after schema registry v4 rollout",
+      "service": "kafka-orders-consumer",
+      "severity": "SEV-2",
+      "category": "Kafka Consumer Lag",
+      "outcome": "worked",
+      "mttrMinutes": 5,
+      "summary": "Upstream producer emitted raw JSON to Avro-configured topic; DLQ handler caught and isolated within minutes. -> Fix: Verify DLQ routing active for SerializationException, alert producer team, and monitor lag drain to 0.",
+      "tags": [
+        "service:kafka-orders-consumer",
+        "severity:SEV-2",
+        "category:Kafka Consumer Lag",
+        "outcome:worked"
+      ],
+      "timesHelped": 0,
+      "createdAt": "2026-12-15T19:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-022",
+      "documentId": "inc-seed-022",
+      "incidentId": "seed-022",
+      "incidentNumber": 22,
+      "title": "Bad deploy v2.24.0 in checkout-api missing PgBouncer prepared-statement flag",
+      "service": "checkout-api",
+      "severity": "SEV-1",
+      "category": "Bad Deploy Rollback",
+      "outcome": "worked",
+      "mttrMinutes": 5,
+      "summary": "v2.24.0 upgraded JDBC driver and dropped prepareThreshold=0 required for PgBouncer transaction pooling. -> Fix: Instant rollback to v2.23.9 + add prepareThreshold=0 regression test in checkout-api CI.",
+      "tags": [
+        "service:checkout-api",
+        "severity:SEV-1",
+        "category:Bad Deploy Rollback",
+        "outcome:worked"
+      ],
+      "timesHelped": 1,
+      "createdAt": "2026-12-15T13:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-021",
+      "documentId": "inc-seed-021",
+      "incidentId": "seed-021",
+      "incidentNumber": 21,
+      "title": "payments-worker 429 throttling during Meridian Retail EU settlement window",
+      "service": "payments-worker",
+      "severity": "SEV-2",
+      "category": "Third-Party Rate Limit",
+      "outcome": "worked",
+      "mttrMinutes": 5,
+      "summary": "EU worker Helm release missed the token-bucket rate limiter env var RATE_LIMIT_RPS=75 added in Incident #7. -> Fix: Set RATE_LIMIT_RPS=75 in payments-worker-eu ConfigMap and roll out; queue drains cleanly with zero 429s.",
+      "tags": [
+        "service:payments-worker",
+        "severity:SEV-2",
+        "category:Third-Party Rate Limit",
+        "outcome:worked"
+      ],
+      "timesHelped": 1,
+      "createdAt": "2026-12-15T05:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-020",
+      "documentId": "inc-seed-020",
+      "incidentId": "seed-020",
+      "incidentNumber": 20,
+      "title": "PostgreSQL vacuum wraparound warning & dead tuple bloat on orders table",
+      "service": "postgres-primary",
+      "severity": "SEV-2",
+      "category": "DB Connection Pool Exhaustion",
+      "outcome": "worked",
+      "mttrMinutes": 6,
+      "summary": "Long-running idle-in-transaction BI query held xmin horizon, blocking autovacuum and inflating checkout query latency. -> Fix: Terminate blocking BI PID via pg_terminate_backend(29184), run VACUUM ANALYZE orders;, set idle_in_transaction_session_timeout=60s.",
+      "tags": [
+        "service:postgres-primary",
+        "severity:SEV-2",
+        "category:DB Connection Pool Exhaustion",
+        "outcome:worked"
+      ],
+      "timesHelped": 1,
+      "createdAt": "2026-12-14T21:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-019",
+      "documentId": "inc-seed-019",
+      "incidentId": "seed-019",
+      "incidentNumber": 19,
+      "title": "Redis session cluster failover split-brain after AZ maintenance",
+      "service": "redis-session-cluster",
+      "severity": "SEV-1",
+      "category": "Cache Memory Exhaustion",
+      "outcome": "worked",
+      "mttrMinutes": 8,
+      "summary": "Cluster node-timeout=15000ms delayed automatic replica promotion after AZ network partition. -> Fix: Run redis-cli --cluster failover on healthy replica, lower cluster-node-timeout to 5000ms, and confirm all 16384 slots covered.",
+      "tags": [
+        "service:redis-session-cluster",
+        "severity:SEV-1",
+        "category:Cache Memory Exhaustion",
+        "outcome:worked"
+      ],
+      "timesHelped": 1,
+      "createdAt": "2026-12-14T13:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-018",
+      "documentId": "inc-seed-018",
+      "incidentId": "seed-018",
+      "incidentNumber": 18,
+      "title": "CoreDNS high latency in auth-gateway after node autoscaler spun up new subnet nodes",
+      "service": "auth-gateway",
+      "severity": "SEV-2",
+      "category": "DNS Misconfiguration",
+      "outcome": "worked",
+      "mttrMinutes": 7,
+      "summary": "Missing ndots:2 dnsConfig on auth-gateway chart triggered UDP conntrack exhaustion (identical to Incident #8 on notif-dispatcher). -> Fix: Apply ndots:2 dnsConfig patch to auth-gateway Helm values and verify CoreDNS conntrack drops immediately.",
+      "tags": [
+        "service:auth-gateway",
+        "severity:SEV-2",
+        "category:DNS Misconfiguration",
+        "outcome:worked"
+      ],
+      "timesHelped": 2,
+      "createdAt": "2026-12-14T03:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-017",
+      "documentId": "inc-seed-017",
+      "incidentId": "seed-017",
+      "incidentNumber": 17,
+      "title": "Kafka broker disk 94% full from retention override on audit.raw.events",
+      "service": "kafka-orders-consumer",
+      "severity": "SEV-2",
+      "category": "Disk Exhaustion",
+      "outcome": "worked",
+      "mttrMinutes": 9,
+      "summary": "Topic audit.raw.events had infinite retention (-1) left over from debugging session. -> Fix: kafka-configs.sh --alter --entity-type topics --entity-name audit.raw.events --add-config retention.ms=259200000 (72h) to trigger immediate log segment purge.",
+      "tags": [
+        "service:kafka-orders-consumer",
+        "severity:SEV-2",
+        "category:Disk Exhaustion",
+        "outcome:worked"
+      ],
+      "timesHelped": 2,
+      "createdAt": "2026-12-13T17:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-016",
+      "documentId": "inc-seed-016",
+      "incidentId": "seed-016",
+      "incidentNumber": 16,
+      "title": "Bad feature-flag deploy v3.4.0 disabling circuit breaker in auth-gateway",
+      "service": "auth-gateway",
+      "severity": "SEV-1",
+      "category": "Bad Deploy Rollback",
+      "outcome": "worked",
+      "mttrMinutes": 8,
+      "summary": "v3.4.0 accidentally set audit.sync=true blocking login responses on synchronous audit webhook. -> Fix: Recalled Incident #5 fast rollback workflow: kubectl argo rollouts undo auth-gateway -n prod immediately (<3m).",
+      "tags": [
+        "service:auth-gateway",
+        "severity:SEV-1",
+        "category:Bad Deploy Rollback",
+        "outcome:worked"
+      ],
+      "timesHelped": 2,
+      "createdAt": "2026-12-13T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-015",
+      "documentId": "inc-seed-015",
+      "incidentId": "seed-015",
+      "incidentNumber": 15,
+      "title": "checkout-api DB pool saturation caused by unindexed coupon lookup table scan",
+      "service": "checkout-api",
+      "severity": "SEV-1",
+      "category": "DB Connection Pool Exhaustion",
+      "outcome": "worked",
+      "mttrMinutes": 10,
+      "summary": "Missing B-tree index on promo_coupons(code_lower) turned 4.8s sequential scans into HikariCP pool starvation across checkout-api. -> Fix: CREATE INDEX CONCURRENTLY idx_promo_coupons_code_lower ON promo_coupons (code_lower); and terminate active queries > 10s.",
+      "tags": [
+        "service:checkout-api",
+        "severity:SEV-1",
+        "category:DB Connection Pool Exhaustion",
+        "outcome:worked"
+      ],
+      "timesHelped": 2,
+      "createdAt": "2026-12-12T19:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-014",
+      "documentId": "inc-seed-014",
+      "incidentId": "seed-014",
+      "incidentNumber": 14,
+      "title": "gRPC upstream TLS certificate rotation mismatch on edge-ingress",
+      "service": "edge-ingress",
+      "severity": "SEV-1",
+      "category": "TLS Certificate Expiry",
+      "outcome": "worked",
+      "mttrMinutes": 11,
+      "summary": "Envoy SDS file watch missed secret rotation in cert-manager Secret edge-grpc-tls (same SDS watch bug from Incident #3). -> Fix: Recalled Incident #3: trigger cert-manager renewal and restart envoy-edge-ingress SDS deployment to reload rotated cert.",
+      "tags": [
+        "service:edge-ingress",
+        "severity:SEV-1",
+        "category:TLS Certificate Expiry",
+        "outcome:worked"
+      ],
+      "timesHelped": 3,
+      "createdAt": "2026-12-12T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-013",
+      "documentId": "inc-seed-013",
+      "incidentId": "seed-013",
+      "incidentNumber": 13,
+      "title": "Twilio SMS provider 429 rate limit in notif-dispatcher",
+      "service": "notif-dispatcher",
+      "severity": "SEV-2",
+      "category": "Third-Party Rate Limit",
+      "outcome": "worked",
+      "mttrMinutes": 14,
+      "summary": "Bulk reminder job launched without token-bucket throttling, triggering 429 retry storm. -> Fix: Recalled Incident #7 rate-limit playbook: enable Resilience4j rate limiter (50 req/s) + Retry-After aware backoff.",
+      "tags": [
+        "service:notif-dispatcher",
+        "severity:SEV-2",
+        "category:Third-Party Rate Limit",
+        "outcome:worked"
+      ],
+      "timesHelped": 3,
+      "createdAt": "2026-12-11T15:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-012",
+      "documentId": "inc-seed-012",
+      "incidentId": "seed-012",
+      "incidentNumber": 12,
+      "title": "Native off-heap buffer leak in payments-worker PDF generator",
+      "service": "payments-worker",
+      "severity": "SEV-2",
+      "category": "Memory Leak",
+      "outcome": "worked",
+      "mttrMinutes": 18,
+      "summary": "Netty DirectByteBuffer pool leaked off-heap memory when upstream PDF renderer timed out before releasing ReferenceCounted buffers. -> Fix: Set -XX:MaxDirectMemorySize=1536m and add try-finally ReferenceCountUtil.release() around renderer response stream.",
+      "tags": [
+        "service:payments-worker",
+        "severity:SEV-2",
+        "category:Memory Leak",
+        "outcome:worked"
+      ],
+      "timesHelped": 3,
+      "createdAt": "2026-12-10T23:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-011",
+      "documentId": "inc-seed-011",
+      "incidentId": "seed-011",
+      "incidentNumber": 11,
+      "title": "Kafka consumer lag on kafka-orders-consumer from malformed UTF-8 webhook payload",
+      "service": "kafka-orders-consumer",
+      "severity": "SEV-2",
+      "category": "Kafka Consumer Lag",
+      "outcome": "worked",
+      "mttrMinutes": 16,
+      "summary": "Poison-pill non-UTF8 payload in partition 2 triggered synchronous retry loop bypassing DLQ filter. -> Fix: Recalled Incident #4 pattern: route CharacterConversionException directly to orders.events.dlq and skip blocked offset cleanly.",
+      "tags": [
+        "service:kafka-orders-consumer",
+        "severity:SEV-2",
+        "category:Kafka Consumer Lag",
+        "outcome:worked"
+      ],
+      "timesHelped": 3,
+      "createdAt": "2026-12-10T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-010",
+      "documentId": "inc-seed-010",
+      "incidentId": "seed-010",
+      "incidentNumber": 10,
+      "title": "Redis cluster OOM & eviction storm in redis-session-cluster",
+      "service": "redis-session-cluster",
+      "severity": "SEV-1",
+      "category": "Cache Memory Exhaustion",
+      "outcome": "worked",
+      "mttrMinutes": 22,
+      "summary": "Auth session tokens stored without TTL when remember_me=true caused unbounded key growth on shard 2. -> Fix: Switch maxmemory-policy to volatile-lru, run non-blocking SCAN + EXPIRE 604800 on orphan sess:* keys without TTL, and enforce TTL=7d in auth-gateway.",
+      "tags": [
+        "service:redis-session-cluster",
+        "severity:SEV-1",
+        "category:Cache Memory Exhaustion",
+        "outcome:worked"
+      ],
+      "timesHelped": 4,
+      "createdAt": "2026-12-09T15:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-009",
+      "documentId": "inc-seed-009",
+      "incidentId": "seed-009",
+      "incidentNumber": 9,
+      "title": "Second HikariCP pool exhaustion on checkout-api after new promotion microservice added",
+      "service": "checkout-api",
+      "severity": "SEV-1",
+      "category": "DB Connection Pool Exhaustion",
+      "outcome": "worked",
+      "mttrMinutes": 19,
+      "summary": "New promo-engine connected directly to postgres-primary:5432 instead of PgBouncer:6432, starving checkout-api pool. -> Fix: Recalled Incident #1 PgBouncer rule: switch promo-engine DB_PORT to 6432, terminate idle-in-transaction PIDs, verify checkout-api recovers immediately.",
+      "tags": [
+        "service:checkout-api",
+        "severity:SEV-1",
+        "category:DB Connection Pool Exhaustion",
+        "outcome:worked"
+      ],
+      "timesHelped": 4,
+      "createdAt": "2026-12-08T19:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-008",
+      "documentId": "inc-seed-008",
+      "incidentId": "seed-008",
+      "incidentNumber": 8,
+      "title": "CoreDNS UDP conntrack table exhaustion causing intermittent DNSNXDOMAIN in notif-dispatcher",
+      "service": "notif-dispatcher",
+      "severity": "SEV-2",
+      "category": "DNS Misconfiguration",
+      "outcome": "worked",
+      "mttrMinutes": 27,
+      "summary": "Default Kubernetes ndots:5 multiplied every external DNS lookup by 6x, exhausting CoreDNS UDP conntrack entries on node-pool-b. -> Fix: Patch notif-dispatcher pod spec dnsConfig options: [{name: \"ndots\", value: \"2\"}] and scale CoreDNS HPA minReplicas=6 with NodeLocal DNSCache.",
+      "tags": [
+        "service:notif-dispatcher",
+        "severity:SEV-2",
+        "category:DNS Misconfiguration",
+        "outcome:worked"
+      ],
+      "timesHelped": 4,
+      "createdAt": "2026-12-07T23:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-007",
+      "documentId": "inc-seed-007",
+      "incidentId": "seed-007",
+      "incidentNumber": 7,
+      "title": "Third-party Stripe/Adyen API 429 rate limit cascade in payments-worker",
+      "service": "payments-worker",
+      "severity": "SEV-2",
+      "category": "Third-Party Rate Limit",
+      "outcome": "worked",
+      "mttrMinutes": 28,
+      "summary": "Cron batch fired 12,000 simultaneous renewal requests at :00 UTC with no jitter and aggressive exponential-free retries. -> Fix: Enable token-bucket rate limiter (max 80 req/s) + open circuit breaker on 429 honoring Retry-After with jittered backoff.",
+      "tags": [
+        "service:payments-worker",
+        "severity:SEV-2",
+        "category:Third-Party Rate Limit",
+        "outcome:worked"
+      ],
+      "timesHelped": 4,
+      "createdAt": "2026-12-07T03:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-006",
+      "documentId": "inc-seed-006",
+      "incidentId": "seed-006",
+      "incidentNumber": 6,
+      "title": "PostgreSQL WAL disk 98% full on postgres-primary blocking writes",
+      "service": "postgres-primary",
+      "severity": "SEV-1",
+      "category": "Disk Exhaustion",
+      "outcome": "worked",
+      "mttrMinutes": 31,
+      "summary": "Inactive Debezium analytics replication slot analytics_cdc_debezium prevented PostgreSQL from recycling pg_wal segments. -> Fix: Verify analytics CDC consumer is decommissioned, run SELECT pg_drop_replication_slot('analytics_cdc_debezium'); CHECKPOINT; and expand PVC by 100Gi as buffer.",
+      "tags": [
+        "service:postgres-primary",
+        "severity:SEV-1",
+        "category:Disk Exhaustion",
+        "outcome:worked"
+      ],
+      "timesHelped": 5,
+      "createdAt": "2026-12-06T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-005",
+      "documentId": "inc-seed-005",
+      "incidentId": "seed-005",
+      "incidentNumber": 5,
+      "title": "Canary deployment v2.19.4 regression on auth-gateway JWT verification",
+      "service": "auth-gateway",
+      "severity": "SEV-1",
+      "category": "Bad Deploy Rollback",
+      "outcome": "worked",
+      "mttrMinutes": 35,
+      "summary": "v2.19.4 switched JWKS cache TTL from 60s to 30m and dropped fallback fetch on unknown kid during key rotation. -> Fix: kubectl argo rollouts undo auth-gateway -n prod (immediate rollback to v2.19.3) and flush Redis jwks:cache key.",
+      "tags": [
+        "service:auth-gateway",
+        "severity:SEV-1",
+        "category:Bad Deploy Rollback",
+        "outcome:worked"
+      ],
+      "timesHelped": 5,
+      "createdAt": "2026-12-05T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-004",
+      "documentId": "inc-seed-004",
+      "incidentId": "seed-004",
+      "incidentNumber": 4,
+      "title": "Kafka consumer group rebalance storm and lag spike on kafka-orders-consumer",
+      "service": "kafka-orders-consumer",
+      "severity": "SEV-2",
+      "category": "Kafka Consumer Lag",
+      "outcome": "worked",
+      "mttrMinutes": 44,
+      "summary": "Poison-pill XML error payload from legacy ERP partner caused 10x retry backoff per message (>300s), triggering endless Kafka consumer rebalance storm. -> Fix: Enable dead-letter-topic routing for DeserializationException/JsonParseException and advance stuck partition offset or pause poison key in orders.events.dlq.",
+      "tags": [
+        "service:kafka-orders-consumer",
+        "severity:SEV-2",
+        "category:Kafka Consumer Lag",
+        "outcome:worked"
+      ],
+      "timesHelped": 5,
+      "createdAt": "2026-12-04T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-003",
+      "documentId": "inc-seed-003",
+      "incidentId": "seed-003",
+      "incidentNumber": 3,
+      "title": "Expired internal mTLS leaf certificate on edge-ingress",
+      "service": "edge-ingress",
+      "severity": "SEV-1",
+      "category": "TLS Certificate Expiry",
+      "outcome": "worked",
+      "mttrMinutes": 48,
+      "summary": "cert-manager ACME/Vault issuer annotation pointed to deprecated secret edge-tls-v1; new cert renewed in edge-tls-v2 but Envoy SDS watched v1. -> Fix: kubectl annotate ingress edge-api-ingress cert-manager.io/cluster-issuer=vault-prod --overwrite && kubectl rollout restart deploy/envoy-edge-ingress -n ingress",
+      "tags": [
+        "service:edge-ingress",
+        "severity:SEV-1",
+        "category:TLS Certificate Expiry",
+        "outcome:worked"
+      ],
+      "timesHelped": 5,
+      "createdAt": "2026-12-03T09:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-002",
+      "documentId": "inc-seed-002",
+      "incidentId": "seed-002",
+      "incidentNumber": 2,
+      "title": "JVM OldGen heap OOMKilled loop in payments-worker",
+      "service": "payments-worker",
+      "severity": "SEV-1",
+      "category": "Memory Leak",
+      "outcome": "worked",
+      "mttrMinutes": 52,
+      "summary": "Unbounded in-memory ReceiptBufferCache HashMap retained raw PDF byte[] buffers after Stripe webhook retries. -> Fix: Deploy hotfix switching ReceiptBufferCache to Caffeine bounded cache (maximumSize=2000, expireAfterWrite=10m) and temporarily bump container memory limit to 6Gi.",
+      "tags": [
+        "service:payments-worker",
+        "severity:SEV-1",
+        "category:Memory Leak",
+        "outcome:worked"
+      ],
+      "timesHelped": 6,
+      "createdAt": "2026-12-02T07:56:47.908Z",
+      "hindsightSynced": true
+    },
+    {
+      "id": "inc-seed-001",
+      "documentId": "inc-seed-001",
+      "incidentId": "seed-001",
+      "incidentNumber": 1,
+      "title": "HikariCP connection pool exhaustion on checkout-api during Meridian Retail flash sale",
+      "service": "checkout-api",
+      "severity": "SEV-1",
+      "category": "DB Connection Pool Exhaustion",
+      "outcome": "worked",
+      "mttrMinutes": 56,
+      "summary": "HikariCP maximumPoolSize=50 per pod x 12 pods exceeded PgBouncer/PostgreSQL max_connections=500 while long-running reporting query held idle-in-transaction locks. -> Fix: Terminate idle-in-transaction PIDs > 60s via pg_terminate_backend, reduce Hikari maximumPoolSize to 18 per pod, and route checkout-api through PgBouncer transaction pool port 6432.",
+      "tags": [
+        "service:checkout-api",
+        "severity:SEV-1",
+        "category:DB Connection Pool Exhaustion",
+        "outcome:worked"
+      ],
+      "timesHelped": 6,
+      "createdAt": "2026-12-01T07:56:47.908Z",
+      "hindsightSynced": true
+    }
+  ],
+  "knowledge": {
+    "generatedAt": "2026-12-16T09:34:43.876Z",
+    "source": "hindsight-reflect",
+    "reflectionMarkdown": "### 1. Top Recurring Failure Patterns\n\n*   **DB Connection Pool Exhaustion:** Highly frequent (e.g., Incident #1, #9, #15, #20). **Affected Services:** `checkout-api`, `postgres-primary`. **Warning Signals:** HikariCP connection timeouts in logs, active connections hitting pool limits, and high database latency (sequential scans).\n*   **Kafka Consumer Lag:** Frequent (e.g., Incident #4, #11, #17, #23). **Affected Services:** `kafka-orders-consumer`. **Warning Signals:** High consumer lag metrics, `JsonParseException`/`DeserializationException` in logs, and consumer rebalance storms.\n*   **TLS Certificate Expiry:** Critical (e.g., Incident #3, #14, #24). **Affected Services:** `edge-ingress`. **Warning Signals:** 502 Bad Gateway errors, SSL handshake failures, and approaching certificate expiration dates.\n*   **Cache Memory Exhaustion:** Recurring (e.g., Incident #10, #19). **Affected Services:** `redis-session-cluster`. **Warning Signals:** `OOM command not allowed`, high eviction rates, and increased session validation latency.\n*   **Bad Deploy/Rollback:** Recurrent (e.g., Incident #5, #16, #22). **Affected Services:** `auth-gateway`, `checkout-api`. **Warning Signals:** Spike in 401/500 errors immediately following code deployment.\n*   **DNS Misconfiguration:** Frequent (e.g., Incident #8, #18, #25). **Affected Services:** `notif-dispatcher`, `auth-gateway`. **Warning Signals:** `i/o timeout` for DNS lookups (UDP), intermittent 500 errors.\n\n### 2. Riskiest Services (Ranked by incident count)\n\n1.  **checkout-api:** Highest frequency (multiple SEV-1 incidents related to DB saturation and bad deploys). Average MTTR: ~20 mins.\n2.  **kafka-orders-consumer:** High frequency due to consumer lag and disk exhaustion. Average MTTR: ~15 mins.\n3.  **edge-ingress:** Consistent issues with TLS certificate management. Average MTTR: ~21 mins.\n4.  **payments-worker:** Frequent rate-limiting and memory leak incidents. Average MTTR: ~25 mins.\n5.  **notif-dispatcher:** Frequent DNS/rate-limiting issues. Average MTTR: ~18 mins.\n\n### 3. Highest-Success Remediation Fixes\n\n*   **DB Pool Tuning:** Adjusting `maximumPoolSize`, terminating idle-in-transaction PIDs, and routing via PgBouncer (6432). Success Rate: Very High. MTTR: ~6-19 mins.\n*   **Fast Rollback:** Using `kubectl argo rollouts undo`. Success Rate: High. MTTR: ~8 mins.\n*   **Cache Policy Tuning:** Switching to `volatile-lru` and setting TTLs. Success Rate: High. MTTR: ~22 mins.\n*   **DNS Patching:** Applying `ndots:2` configuration. Success Rate: High. MTTR: ~7 mins.\n\n### 4. Actionable Runbooks & Failed Steps to Avoid\n\n#### Failure: DB Connection Pool Exhaustion\n*   **Fix:** `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE state = 'idle in transaction' AND state_change < NOW() - INTERVAL '60 seconds';`\n*   **Fix:** `CREATE INDEX CONCURRENTLY idx_promo_coupons_code_lower ON promo_coupons (code_lower);`\n*   **Avoid:** Restarting pods without draining PgBouncer (causes thundering herd).\n\n#### Failure: TLS Certificate Expiry\n*   **Fix:** `kubectl rollout restart deploy/envoy-edge-ingress -n ingress`\n*   **Avoid:** Manually generating self-signed certificates (rejected by mTLS).\n\n#### Failure: Kafka Consumer Lag\n*   **Fix:** Enable DLQ routing for `DeserializationException` or `JsonParseException`.\n*   **Avoid:** Increasing partition count mid-incident (breaks ordering).\n\n#### Failure: Cache Memory Exhaustion (Redis)\n*   **Fix:** `redis-cli --cluster failover` (on healthy replica); `maxmemory-policy volatile-lru`.\n*   **Avoid:** `FLUSHALL` (wipes all active customer sessions).\n\n#### Failure: DNS Misconfiguration\n*   **Fix:** Update `dnsConfig` in Helm values to set `ndots: 2`.\n*   **Avoid:** Restarting pods without addressing underlying conntrack pressure.",
+    "recurringPatterns": [
+      {
+        "pattern": "DB Connection Pool Exhaustion",
+        "frequency": "Highly frequent",
+        "affectedServices": [
+          "checkout-api",
+          "postgres-primary"
+        ],
+        "signal": "HikariCP connection timeouts in logs, active connections hitting pool limits, and high database latency (sequential scans)"
+      },
+      {
+        "pattern": "Kafka Consumer Lag",
+        "frequency": "Frequent",
+        "affectedServices": [
+          "kafka-orders-consumer"
+        ],
+        "signal": "High consumer lag metrics, JsonParseException/DeserializationException in logs, and consumer rebalance storms"
+      },
+      {
+        "pattern": "TLS Certificate Expiry",
+        "frequency": "Critical",
+        "affectedServices": [
+          "edge-ingress"
+        ],
+        "signal": "502 Bad Gateway errors, SSL handshake failures, and approaching certificate expiration dates"
+      },
+      {
+        "pattern": "Cache Memory Exhaustion",
+        "frequency": "Recurring",
+        "affectedServices": [
+          "redis-session-cluster"
+        ],
+        "signal": "OOM command not allowed, high eviction rates, and increased session validation latency"
+      },
+      {
+        "pattern": "Bad Deploy/Rollback",
+        "frequency": "Recurrent",
+        "affectedServices": [
+          "auth-gateway",
+          "checkout-api"
+        ],
+        "signal": "Spike in 401/500 errors immediately following code deployment"
+      },
+      {
+        "pattern": "DNS Misconfiguration",
+        "frequency": "Frequent",
+        "affectedServices": [
+          "notif-dispatcher",
+          "auth-gateway"
+        ],
+        "signal": "i/o timeout for DNS lookups (UDP), intermittent 500 errors"
+      }
+    ],
+    "riskiestServices": [
+      {
+        "service": "checkout-api",
+        "incidentCount": 4,
+        "avgMttrMinutes": 20,
+        "primaryRisk": "DB saturation and bad deploys"
+      },
+      {
+        "service": "kafka-orders-consumer",
+        "incidentCount": 4,
+        "avgMttrMinutes": 15,
+        "primaryRisk": "Consumer lag and disk exhaustion"
+      },
+      {
+        "service": "edge-ingress",
+        "incidentCount": 3,
+        "avgMttrMinutes": 21,
+        "primaryRisk": "TLS certificate management"
+      },
+      {
+        "service": "payments-worker",
+        "incidentCount": 2,
+        "avgMttrMinutes": 25,
+        "primaryRisk": "Rate-limiting and memory leak"
+      },
+      {
+        "service": "notif-dispatcher",
+        "incidentCount": 3,
+        "avgMttrMinutes": 18,
+        "primaryRisk": "DNS/rate-limiting issues"
+      }
+    ],
+    "topFixes": [
+      {
+        "fix": "DB Pool Tuning",
+        "successRate": 0.95,
+        "applicableCategory": "Database",
+        "avgMttrMinutes": 12
+      },
+      {
+        "fix": "Fast Rollback",
+        "successRate": 0.9,
+        "applicableCategory": "Deployment",
+        "avgMttrMinutes": 8
+      },
+      {
+        "fix": "Cache Policy Tuning",
+        "successRate": 0.85,
+        "applicableCategory": "Cache",
+        "avgMttrMinutes": 22
+      },
+      {
+        "fix": "DNS Patching",
+        "successRate": 0.85,
+        "applicableCategory": "Network",
+        "avgMttrMinutes": 7
+      }
+    ],
+    "runbooks": [
+      {
+        "failureType": "DB Connection Pool Exhaustion",
+        "service": "postgres-primary",
+        "version": "v1",
+        "steps": [
+          "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE state = 'idle in transaction' AND state_change < NOW() - INTERVAL '60 seconds';",
+          "CREATE INDEX CONCURRENTLY idx_promo_coupons_code_lower ON promo_coupons (code_lower);"
+        ],
+        "avoidSteps": [
+          "Restarting pods without draining PgBouncer (causes thundering herd)"
+        ],
+        "estimatedMttrMinutes": 15
+      },
+      {
+        "failureType": "TLS Certificate Expiry",
+        "service": "edge-ingress",
+        "version": "v1",
+        "steps": [
+          "kubectl rollout restart deploy/envoy-edge-ingress -n ingress"
+        ],
+        "avoidSteps": [
+          "Manually generating self-signed certificates (rejected by mTLS)"
+        ],
+        "estimatedMttrMinutes": 21
+      },
+      {
+        "failureType": "Kafka Consumer Lag",
+        "service": "kafka-orders-consumer",
+        "version": "v1",
+        "steps": [
+          "Enable DLQ routing for DeserializationException or JsonParseException"
+        ],
+        "avoidSteps": [
+          "Increasing partition count mid-incident (breaks ordering)"
+        ],
+        "estimatedMttrMinutes": 15
+      },
+      {
+        "failureType": "Cache Memory Exhaustion (Redis)",
+        "service": "redis-session-cluster",
+        "version": "v1",
+        "steps": [
+          "redis-cli --cluster failover (on healthy replica)",
+          "maxmemory-policy volatile-lru"
+        ],
+        "avoidSteps": [
+          "FLUSHALL (wipes all active customer sessions)"
+        ],
+        "estimatedMttrMinutes": 22
+      },
+      {
+        "failureType": "DNS Misconfiguration",
+        "service": "notif-dispatcher",
+        "version": "v1",
+        "steps": [
+          "Update dnsConfig in Helm values to set ndots: 2"
+        ],
+        "avoidSteps": [
+          "Restarting pods without addressing underlying conntrack pressure"
+        ],
+        "estimatedMttrMinutes": 7
+      }
+    ],
+    "basedOnFactsCount": 190,
+    "reflectToolCalls": [
+      {
+        "tool": "search_observations",
+        "durationMs": 287
+      },
+      {
+        "tool": "recall",
+        "durationMs": 341
+      }
+    ]
+  },
+  "bandDispatches": []
+}
