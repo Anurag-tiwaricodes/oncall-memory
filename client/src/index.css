@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #09090b;
+  --bg-sidebar: #0d0d10;
+  --bg-surface: #111114;
+  --bg-subtle: #09090b;
+  --bg-input: #09090b;
+  --bg-hover: #18181b;
+  --bg-active: #27272a;
+  --border-subtle: rgba(39, 39, 42, 0.85);
+  --border-strong: #3f3f46;
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --chart-grid: #27272a;
+  --chart-axis: #71717a;
+  --chart-acc-line: #e4e4e7;
+  --accent-emerald: #10b981;
+  --accent-emerald-text: #34d399;
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f8fafc;
+  --bg-sidebar: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --bg-input: #ffffff;
+  --bg-hover: #f1f5f9;
+  --bg-active: #e2e8f0;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --chart-grid: #e2e8f0;
+  --chart-axis: #64748b;
+  --chart-acc-line: #0f172a;
+  --accent-emerald: #059669;
+  --accent-emerald-text: #047857;
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  code, pre, textarea.font-mono {
+    font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.surface-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.input-field {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.input-field:focus {
+  border-color: var(--border-strong);
+  outline: none;
+}
+
+.divider-line {
+  border-color: var(--border-subtle);
+}
+
+.text-pri {
+  color: var(--text-primary);
+}
+
+.text-sec {
+  color: var(--text-secondary);
+}
+
+.text-mut {
+  color: var(--text-muted);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
