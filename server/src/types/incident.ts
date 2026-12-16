@@ -74,11 +74,39 @@ export type StoredIncident = {
   outcome: 'worked' | 'failed' | 'partial';
   mttrMinutes: number;
   baselineMttrMinutes: number;
-  accuracyPercent: number;
+  accuracyPercent?: number;
+  diagnosisCorrect?: boolean;
+  isSyntheticSeed?: boolean;
   usedMemoryCount: number;
   recalledMemoryIds: string[];
   resolvedAt: string;
   hindsightSynced: boolean;
+};
+
+export type EvalIncidentResult = {
+  incidentNumber: number;
+  id: string;
+  service: string;
+  title: string;
+  memoriesRecalledCount: number;
+  memoryOffCorrect: 0 | 1;
+  memoryOnCorrect: 0 | 1;
+  memoryOffRollingAccuracy: number;
+  memoryOnRollingAccuracy: number;
+  judgeReasonOff: string;
+  judgeReasonOn: string;
+  offModel: string;
+  onModel: string;
+};
+
+export type EvalReport = {
+  generatedAt: string;
+  bankId: string;
+  totalEvaluated: number;
+  memoryOffAccuracy: number;
+  memoryOnAccuracy: number;
+  accuracyLiftPoints: number;
+  results: EvalIncidentResult[];
 };
 
 export type StoredMemoryMeta = {

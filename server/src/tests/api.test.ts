@@ -6,7 +6,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
 import { createApiRouter } from '../routes/api.js';
 import { BandIntegrationService } from '../services/band.js';
-import { IncidentAgentService, extractJsonDiagnosis } from '../services/groq.js';
+import {
+  IncidentAgentService,
+  computeMedian,
+  deriveMemoryMetrics,
+  extractJsonDiagnosis,
+} from '../services/groq.js';
 import { HindsightMemoryService } from '../services/hindsight.js';
 import { LocalStore } from '../services/store.js';
 import type { StoredIncident } from '../types/incident.js';
@@ -47,6 +52,53 @@ describe('extractJsonDiagnosis', () => {
     expect(extractJsonDiagnosis('')).toBeNull();
     expect(extractJsonDiagnosis('{bad json')).toBeNull();
     expect(extractJsonDiagnosis('{"service":"api"}')).toBeNull();
+  });
+
+  it('computes median MTTR and derives confidence from recalled memories', () => {
+    expect(computeMedian([10, 50, 20])).toBe(20);
+    expect(computeMedian([10, 20])).toBe(15);
+    expect(computeMedian([])).toBeNull();
+
+    const derived = deriveMemoryMetrics({
+      memories: [
+        {
+          id: 'm1',
+          text: 't1',
+          type: 'experience',
+          service: 'checkout-api',
+          category: 'DB Pool',
+          mttrMinutes: 19,
+          score: 0.9,
+          tags: [],
+          entities: [],
+          whyMatched: 'test',
+          timesHelped: 0,
+          timestamp: '',
+          source: 'hindsight',
+        },
+        {
+          id: 'm2',
+          text: 't2',
+          type: 'experience',
+          service: 'checkout-api',
+          category: 'DB Pool',
+          mttrMinutes: 7,
+          score: 0.9,
+          tags: [],
+          entities: [],
+          whyMatched: 'test',
+          timesHelped: 0,
+          timestamp: '',
+          source: 'hindsight',
+        },
+      ],
+      service: 'checkout-api',
+      category: 'DB Pool',
+      modelConfidence: 40,
+      modelMttr: 45,
+    });
+    expect(derived.estimatedMttrMinutes).toBe(13);
+    expect(derived.confidenceScore).toBe(78);
   });
 });
 
@@ -166,6 +218,7 @@ describe('OnCall Memory API edge cases and workflows', () => {
       failedSteps: [],
       outcome: 'worked',
       mttrMinutes: 8,
+      diagnosisCorrect: true,
       recalledMemoryIds: ['inc-seed-t1'],
       escalateToBand: true,
     };
@@ -173,6 +226,7 @@ describe('OnCall Memory API edge cases and workflows', () => {
     const res1 = await request(app).post('/api/incidents/resolve').send(payload);
     expect(res1.status).toBe(201);
     expect(res1.body.incident.incidentNumber).toBe(2);
+    expect(res1.body.incident.diagnosisCorrect).toBe(true);
     expect(res1.body.bandDispatch).not.toBeNull();
 
     // Check timesHelped incremented
@@ -187,14 +241,64 @@ describe('OnCall Memory API edge cases and workflows', () => {
     // allowDuplicate overrides cleanly
     const overrideRes = await request(app)
       .post('/api/incidents/resolve')
-      .send({ ...payload, allowDuplicate: true });
+      .send({ ...payload, diagnosisCorrect: false, allowDuplicate: true });
     expect(overrideRes.status).toBe(201);
 
-    // Analytics reflects learning curve
+    // Analytics reflects real user diagnosis feedback (1/2 = 50%)
     const analyticsRes = await request(app).get('/api/analytics');
     expect(analyticsRes.status).toBe(200);
     expect(analyticsRes.body.summary.totalIncidents).toBe(3);
+    expect(analyticsRes.body.summary.measuredFeedbackCount).toBe(2);
+    expect(analyticsRes.body.summary.measuredFeedbackAccuracy).toBe(50);
     expect(analyticsRes.body.curve.length).toBe(3);
+  });
+
+  it('enforces ADMIN_TOKEN on seed/reset and rate-limits analyze/compare', async () => {
+    const prevAdmin = process.env.ADMIN_TOKEN;
+    const prevVercel = process.env.VERCEL;
+
+    try {
+      // On Vercel with ADMIN_TOKEN unset -> 403
+      delete process.env.ADMIN_TOKEN;
+      process.env.VERCEL = '1';
+      const vercelBlocked = await request(app).post('/api/reset').send({});
+      expect(vercelBlocked.status).toBe(403);
+
+      // With ADMIN_TOKEN set -> require matching x-admin-token
+      process.env.ADMIN_TOKEN = 'secret-admin-xyz';
+      const missingToken = await request(app).post('/api/reset').send({});
+      expect(missingToken.status).toBe(403);
+
+      const validToken = await request(app)
+        .post('/api/reset')
+        .set('x-admin-token', 'secret-admin-xyz')
+        .send({});
+      expect(validToken.status).toBe(200);
+    } finally {
+      if (prevAdmin === undefined) delete process.env.ADMIN_TOKEN;
+      else process.env.ADMIN_TOKEN = prevAdmin;
+      if (prevVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = prevVercel;
+    }
+
+    // Rate limiter test (limit = 2 requests/min)
+    const tmp = makeTempStore();
+    const limitedHindsight = new HindsightMemoryService(tmp.store, 'test-rl');
+    (limitedHindsight as unknown as { client: null }).client = null;
+    const limitedApp = createApp(
+      createApiRouter({
+        store: tmp.store,
+        hindsight: limitedHindsight,
+        agent: new IncidentAgentService(limitedHindsight),
+        band: new BandIntegrationService(tmp.store),
+        rateLimitMax: 2,
+      })
+    );
+    await request(limitedApp).post('/api/incidents/analyze').send({ rawLog: '' });
+    await request(limitedApp).post('/api/incidents/analyze').send({ rawLog: '' });
+    const limited = await request(limitedApp).post('/api/incidents/analyze').send({ rawLog: '' });
+    expect(limited.status).toBe(429);
+    tmp.cleanup();
   });
 
   it('runs Memory ON vs Memory OFF comparison and Band AI dispatch', async () => {

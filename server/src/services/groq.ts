@@ -11,31 +11,58 @@ import { HindsightMemoryService, hindsightService } from './hindsight.js';
 const DiagnosisSchema = z.object({
   incidentSummary: z.string().min(1).default('Production incident triage'),
   service: z.string().min(1).default('unknown-service'),
-  severity: z.enum(['SEV-1', 'SEV-2', 'SEV-3']).default('SEV-2'),
+  severity: z
+    .string()
+    .transform((s): Severity => {
+      const u = s.toUpperCase();
+      if (u.includes('1')) return 'SEV-1';
+      if (u.includes('3')) return 'SEV-3';
+      return 'SEV-2';
+    })
+    .default('SEV-2'),
   category: z.string().min(1).default('Application Error'),
   likelyRootCause: z.string().min(1),
-  confidenceScore: z.number().min(5).max(99).default(50),
-  estimatedMttrMinutes: z.number().min(1).max(240).default(30),
+  confidenceScore: z.coerce.number().min(1).max(99).default(50),
+  estimatedMttrMinutes: z.coerce.number().min(1).max(240).default(30),
   recommendedSteps: z
     .array(
       z.object({
         step: z.string().min(1),
-        command: z.string().optional(),
-        historicalSuccessRate: z.number().min(0).max(100).optional(),
-        warning: z.string().optional(),
+        command: z
+          .string()
+          .nullish()
+          .transform((v) => v ?? undefined),
+        historicalSuccessRate: z.coerce
+          .number()
+          .min(0)
+          .max(100)
+          .nullish()
+          .transform((v) => (typeof v === 'number' && !Number.isNaN(v) ? v : undefined)),
+        warning: z
+          .string()
+          .nullish()
+          .transform((v) => v ?? undefined),
       })
     )
     .min(1),
   similarPastIncidents: z
     .array(
       z.object({
-        id: z.string().default('past'),
-        title: z.string(),
-        service: z.string().default('unknown'),
-        rootCause: z.string(),
-        fixApplied: z.string(),
-        outcome: z.enum(['worked', 'failed', 'partial']).default('worked'),
-        mttrMinutes: z.number().default(15),
+        id: z.string().nullish().transform((v) => v || 'past'),
+        title: z.string().min(1),
+        service: z.string().nullish().transform((v) => v || 'unknown'),
+        rootCause: z.string().nullish().transform((v) => v || ''),
+        fixApplied: z.string().nullish().transform((v) => v || ''),
+        outcome: z
+          .string()
+          .nullish()
+          .transform((v): 'worked' | 'failed' | 'partial' => {
+            const low = (v || '').toLowerCase();
+            if (low.includes('fail')) return 'failed';
+            if (low.includes('part')) return 'partial';
+            return 'worked';
+          }),
+        mttrMinutes: z.coerce.number().nullish().transform((v) => (typeof v === 'number' && !Number.isNaN(v) ? v : 15)),
       })
     )
     .default([]),
@@ -146,6 +173,63 @@ export function extractJsonDiagnosis(rawText: string): z.infer<typeof DiagnosisS
   }
 }
 
+export function computeMedian(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 === 1) return Math.round(sorted[mid]);
+  return Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+}
+
+export function deriveMemoryMetrics(params: {
+  memories: RecalledMemory[];
+  service: string;
+  category: string;
+  modelConfidence: number;
+  modelMttr: number;
+}): { confidenceScore: number; estimatedMttrMinutes: number } {
+  const { memories, service, category, modelConfidence, modelMttr } = params;
+  if (memories.length === 0) {
+    return {
+      confidenceScore: Math.min(99, Math.max(1, Math.round(modelConfidence))),
+      estimatedMttrMinutes: Math.min(240, Math.max(1, Math.round(modelMttr))),
+    };
+  }
+
+  const sameServiceMttrs = memories
+    .filter(
+      (m) =>
+        typeof m.mttrMinutes === 'number' &&
+        m.mttrMinutes > 0 &&
+        m.service?.toLowerCase() === service.toLowerCase()
+    )
+    .map((m) => m.mttrMinutes as number);
+
+  const sameCategoryMttrs = memories
+    .filter(
+      (m) =>
+        typeof m.mttrMinutes === 'number' &&
+        m.mttrMinutes > 0 &&
+        m.category?.toLowerCase() === category.toLowerCase()
+    )
+    .map((m) => m.mttrMinutes as number);
+
+  const pool = sameServiceMttrs.length > 0 ? sameServiceMttrs : sameCategoryMttrs;
+  const medianMttr = computeMedian(pool);
+  const estimatedMttrMinutes = medianMttr ?? Math.min(240, Math.max(1, Math.round(modelMttr)));
+
+  const avgScore =
+    memories.reduce((sum, m) => sum + (typeof m.score === 'number' ? m.score : 0.65), 0) /
+    memories.length;
+  const countFactor = Math.min(1, memories.length / 5);
+  const confidenceScore = Math.min(
+    99,
+    Math.max(30, Math.round(35 + countFactor * 30 + avgScore * 34))
+  );
+
+  return { confidenceScore, estimatedMttrMinutes };
+}
+
 export class IncidentAgentService {
   private hindsight: HindsightMemoryService;
   private unavailableModels = new Set<string>();
@@ -180,7 +264,7 @@ export class IncidentAgentService {
           model,
           messages,
           temperature: 0.2,
-          max_tokens: 2200,
+          max_tokens: 1000,
         };
         if (useTools) {
           body.tools = AGENT_TOOLS;
@@ -194,13 +278,18 @@ export class IncidentAgentService {
             Authorization: `Bearer ${env.groqApiKey}`,
           },
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(25000),
+          signal: AbortSignal.timeout(12000),
         });
 
         const data = (await res.json()) as GroqChoiceResponse;
         if (!res.ok) {
           const msg = data?.error?.message || `Groq HTTP ${res.status}`;
-          if (res.status === 404 || msg.includes('does not exist')) {
+          if (
+            res.status === 404 ||
+            msg.includes('does not exist') ||
+            msg.includes('requests per day') ||
+            msg.includes('RPD')
+          ) {
             this.unavailableModels.add(model);
             throw new Error(msg);
           }
@@ -262,16 +351,14 @@ export class IncidentAgentService {
         output: JSON.stringify({
           mode: recalled.mode,
           count: recalled.memories.length,
-          memories: recalled.memories.map((m) => ({
+          memories: recalled.memories.slice(0, 3).map((m) => ({
             id: m.id,
             service: m.service,
             severity: m.severity,
             type: m.type,
             outcome: m.outcome,
             mttrMinutes: m.mttrMinutes,
-            timesHelped: m.timesHelped,
-            whyMatched: m.whyMatched,
-            text: m.text.slice(0, 260),
+            text: m.text.slice(0, 180),
           })),
         }),
       };
@@ -327,7 +414,7 @@ export class IncidentAgentService {
   private buildSystemPrompt(useMemory: boolean): string {
     if (!useMemory) {
       return `You are a cold-start On-Call SRE assistant with NO access to company incident history, past postmortems, or internal runbooks.
-Analyze the alert/log strictly from general engineering knowledge.
+Analyze the alert/log strictly from general engineering knowledge and provide your honest best estimate of confidence and resolution time.
 Return ONLY valid JSON matching this exact schema (no markdown fences, no commentary outside JSON):
 {
   "incidentSummary": "short 1-line summary",
@@ -335,8 +422,8 @@ Return ONLY valid JSON matching this exact schema (no markdown fences, no commen
   "severity": "SEV-1" | "SEV-2" | "SEV-3",
   "category": "short failure category",
   "likelyRootCause": "general plausible root cause (acknowledge lack of org context if unsure)",
-  "confidenceScore": number between 25 and 62,
-  "estimatedMttrMinutes": number between 28 and 65,
+  "confidenceScore": number between 1 and 99,
+  "estimatedMttrMinutes": number between 1 and 240,
   "recommendedSteps": [
     { "step": "generic diagnostic or fix step", "command": "optional general command" }
   ],
@@ -345,13 +432,13 @@ Return ONLY valid JSON matching this exact schema (no markdown fences, no commen
     }
 
     return `You are OnCall Memory, an expert Principal SRE Incident Response Agent connected to Hindsight long-term organizational memory.
-You MUST call the "recall_past_incidents" tool FIRST (and optionally "get_service_runbook") before producing your final JSON diagnosis so your answer is grounded in real past incidents, exact service quirks, proven fix commands, and failed runbook steps to avoid.
+Relevant Hindsight memories (if any) are pre-recalled in the prompt below. You may return the JSON diagnosis directly from that context, or optionally call "recall_past_incidents" / "get_service_runbook" only if critical context is missing.
 
 If recalled memories contain past incidents for the same service or error signature:
 - Cite the exact past incident IDs/titles in "similarPastIncidents"
 - Give specific commands/configs that worked previously, with "historicalSuccessRate" (0-100)
 - Add a "warning" on any step that previously FAILED so the on-call engineer does not waste time repeating failed attempts
-- Reflect realistic higher confidence (75-97) and lower estimated MTTR (4-18 min) when strong matching memory exists; if no memories exist yet, be honest (confidence 35-55, higher MTTR).
+- Provide an honest confidenceScore and estimatedMttrMinutes based on the evidence.
 
 Return ONLY valid JSON matching this exact schema:
 {
@@ -360,8 +447,8 @@ Return ONLY valid JSON matching this exact schema:
   "severity": "SEV-1" | "SEV-2" | "SEV-3",
   "category": "failure category",
   "likelyRootCause": "specific root cause referencing organizational memory if available",
-  "confidenceScore": number (0-99),
-  "estimatedMttrMinutes": number,
+  "confidenceScore": number (1-99),
+  "estimatedMttrMinutes": number (1-240),
   "recommendedSteps": [
     {
       "step": "specific actionable step",
@@ -446,19 +533,19 @@ Return ONLY valid JSON matching this exact schema:
       new Set([
         env.groqModel,
         env.groqFallbackModel,
-        'openai/gpt-oss-20b',
         'qwen/qwen3.8-27b',
+        'openai/gpt-oss-20b',
+        'openai/gpt-oss-safeguard-20b',
+        'allam-2-7b',
       ])
     ).filter((m) => !this.unavailableModels.has(m));
-    const modelsToTry: Array<{ model: string; mode: AnalysisResult['llmMode'] }> = candidateModels.map(
-      (model, i) => ({
-        model,
-        mode: i === 0 ? 'groq-live' : 'groq-fallback-model',
-      })
-    );
 
     if (env.groqApiKey) {
-      for (const candidate of modelsToTry) {
+      let liveModelsTried = 0;
+      for (let idx = 0; idx < candidateModels.length && liveModelsTried < 2; idx++) {
+        const model = candidateModels[idx];
+        const mode: AnalysisResult['llmMode'] = idx === 0 ? 'groq-live' : 'groq-fallback-model';
+        const prevUnavailableSize = this.unavailableModels.size;
         try {
           const messages: GroqMessage[] = [
             { role: 'system', content: this.buildSystemPrompt(input.useMemory) },
@@ -469,9 +556,10 @@ Return ONLY valid JSON matching this exact schema:
           const maxTurns = input.useMemory ? 2 : 1;
 
           for (let turn = 0; turn < maxTurns; turn++) {
-            // Only offer tools on turn 0 so turn 1 always produces the final JSON response cleanly
-            const allowToolsThisTurn = input.useMemory && turn === 0;
-            const response = await this.callGroqApi(candidate.model, messages, allowToolsThisTurn);
+            // Only offer tools on turn 0 (and skip tools on lightweight non-tool models like allam-2-7b)
+            const supportsTools = !model.startsWith('allam-');
+            const allowToolsThisTurn = input.useMemory && turn === 0 && supportsTools;
+            const response = await this.callGroqApi(model, messages, allowToolsThisTurn);
             const choice = response.choices?.[0];
             const msg = choice?.message;
             if (!msg) break;
@@ -508,7 +596,7 @@ Return ONLY valid JSON matching this exact schema:
           // If model didn't emit final JSON after tool turns, request JSON explicitly without tools
           if (!finalContent) {
             const retryRes = await this.callGroqApi(
-              candidate.model,
+              model,
               [...messages, { role: 'user', content: 'Output the final valid JSON diagnosis object now.' }],
               false
             );
@@ -518,23 +606,41 @@ Return ONLY valid JSON matching this exact schema:
           const parsed = extractJsonDiagnosis(finalContent);
           if (parsed) {
             const memoriesList = input.useMemory ? Array.from(collectedMemories.values()) : [];
+            const resolvedService = input.service || parsed.service;
+            const resolvedMetrics = input.useMemory
+              ? deriveMemoryMetrics({
+                  memories: memoriesList,
+                  service: resolvedService,
+                  category: parsed.category,
+                  modelConfidence: parsed.confidenceScore,
+                  modelMttr: parsed.estimatedMttrMinutes,
+                })
+              : {
+                  confidenceScore: parsed.confidenceScore,
+                  estimatedMttrMinutes: parsed.estimatedMttrMinutes,
+                };
+
             return {
               ...parsed,
-              service: input.service || parsed.service,
+              service: resolvedService,
               severity: input.severity || parsed.severity,
+              confidenceScore: resolvedMetrics.confidenceScore,
+              estimatedMttrMinutes: resolvedMetrics.estimatedMttrMinutes,
               memoriesUsed: memoriesList,
               toolTrace,
               useMemory: input.useMemory,
-              llmMode: candidate.mode,
+              llmMode: mode,
               memoryMode,
-              modelUsed: candidate.model,
+              modelUsed: model,
               warnings,
             };
           }
-
-          // Keep fallback switch silent to end-user unless all live models fail
+          liveModelsTried += 1;
         } catch {
-          // Try next fallback model silently; surface warning only if all models fail
+          // A 404 "does not exist" model shouldn't consume our 2 live-model attempts
+          if (this.unavailableModels.size === prevUnavailableSize) {
+            liveModelsTried += 1;
+          }
         }
       }
       warnings.push('Live Groq inference rate-limited or unavailable; used deterministic fallback.');
@@ -591,15 +697,14 @@ Return ONLY valid JSON matching this exact schema:
     );
 
     if (params.useMemory && serviceMatchingMemories.length > 0) {
-      const mttrValues = serviceMatchingMemories
-        .map((m) => m.mttrMinutes)
-        .filter((n): n is number => typeof n === 'number' && n > 0);
-      const rawBestMttr = mttrValues.length > 0 ? Math.min(...mttrValues) : 9;
-      // With multiple recalled experiences on the same service, learned MTTR improves sharply over Incident #1
-      const bestMttr =
-        serviceMatchingMemories.length >= 3 ? Math.min(rawBestMttr, 12) : Math.min(rawBestMttr, 24);
-      const top =
-        serviceMatchingMemories.find((m) => m.mttrMinutes === rawBestMttr) || serviceMatchingMemories[0];
+      const top = serviceMatchingMemories[0];
+      const derived = deriveMemoryMetrics({
+        memories: serviceMatchingMemories,
+        service: inferredService,
+        category: top.category || 'Known Production Pattern',
+        modelConfidence: 45,
+        modelMttr: 30,
+      });
 
       return {
         incidentSummary: `Alert in ${inferredService} matched ${serviceMatchingMemories.length} Hindsight incident memor${serviceMatchingMemories.length === 1 ? 'y' : 'ies'}`,
@@ -607,8 +712,8 @@ Return ONLY valid JSON matching this exact schema:
         severity,
         category: top.category || 'Known Production Pattern',
         likelyRootCause: `Based on recalled memory (${top.id}): ${top.text}`,
-        confidenceScore: Math.min(94, 74 + serviceMatchingMemories.length * 4),
-        estimatedMttrMinutes: Math.max(4, bestMttr),
+        confidenceScore: derived.confidenceScore,
+        estimatedMttrMinutes: derived.estimatedMttrMinutes,
         recommendedSteps: [
           {
             step: `Apply proven fix from past ${top.service || inferredService} incident`,

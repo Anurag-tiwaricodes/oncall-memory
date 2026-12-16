@@ -164,6 +164,17 @@ export class HindsightMemoryService {
     }
   }
 
+  async deleteBank(): Promise<boolean> {
+    if (!this.client) return false;
+    try {
+      await this.client.deleteBank(this.bankId);
+      this.bankInitialized = false;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async ensureBank(): Promise<boolean> {
     if (!this.client) return false;
     if (this.bankInitialized) return true;
@@ -320,11 +331,21 @@ export class HindsightMemoryService {
       }
     }
 
+    // Count genuine references from each incident's recalledMemoryIds (starts at 0 if unreferenced)
+    const helpCounts = new Map<string, number>();
+    for (const inc of incidents) {
+      for (const refId of inc.recalledMemoryIds || []) {
+        helpCounts.set(refId, (helpCounts.get(refId) || 0) + 1);
+      }
+    }
+
     for (const incident of incidents) {
-      this.store.addIncident(incident);
+      const docId = `inc-${incident.id}`;
+      const realTimesHelped = (helpCounts.get(docId) || 0) + (helpCounts.get(incident.id) || 0);
+      this.store.addIncident({ ...incident, isSyntheticSeed: true });
       this.store.addMemory({
-        id: `inc-${incident.id}`,
-        documentId: `inc-${incident.id}`,
+        id: docId,
+        documentId: docId,
         incidentId: incident.id,
         incidentNumber: incident.incidentNumber,
         title: incident.title,
@@ -340,7 +361,7 @@ export class HindsightMemoryService {
           `category:${incident.category}`,
           `outcome:${incident.outcome}`,
         ],
-        timesHelped: Math.max(0, Math.floor((26 - incident.incidentNumber) / 4)),
+        timesHelped: realTimesHelped,
         createdAt: incident.resolvedAt,
         hindsightSynced: incident.hindsightSynced,
       });
@@ -481,6 +502,115 @@ export class HindsightMemoryService {
     return {
       memories: this.recallLocalFallback(query, service, limit),
       mode: 'local-fallback',
+    };
+  }
+
+  async listTimelineMemories(
+    serviceFilter = 'all',
+    severityFilter = 'all'
+  ): Promise<{
+    memories: StoredMemoryMeta[];
+    total: number;
+    services: string[];
+    source: 'hindsight-cloud' | 'hindsight-docker' | 'local-store';
+  }> {
+    const localMemories = this.store.getMemories();
+    const localByDoc = new Map(localMemories.map((m) => [m.documentId, m]));
+
+    let combined: StoredMemoryMeta[] = [...localMemories];
+    let source: 'hindsight-cloud' | 'hindsight-docker' | 'local-store' = 'local-store';
+
+    if (this.client) {
+      try {
+        await this.ensureBank();
+        const page = await this.client.listMemories(this.bankId, { limit: 250 });
+        const grouped = new Map<string, StoredMemoryMeta>();
+
+        for (const item of page.items || []) {
+          const docId = item.document_id || item.id;
+          if (!docId) continue;
+
+          const existingLocal = localByDoc.get(docId);
+          if (existingLocal) {
+            if (!grouped.has(docId)) {
+              grouped.set(docId, { ...existingLocal, hindsightSynced: true });
+            }
+            continue;
+          }
+
+          const meta = (item.metadata || {}) as Record<string, unknown>;
+          const metaStr = (k: string) => (typeof meta[k] === 'string' ? (meta[k] as string) : undefined);
+          const tags = item.tags || [];
+          const tagVal = (prefix: string) =>
+            tags.find((t) => t.startsWith(prefix))?.slice(prefix.length);
+
+          const itemText = item.text || '';
+          const svc = metaStr('service') || tagVal('service:') || 'unknown-service';
+          const sev = (metaStr('severity') || tagVal('severity:') || 'SEV-2') as Severity;
+          const cat = metaStr('category') || tagVal('category:') || item.context || 'Incident';
+          const out = (metaStr('outcome') || tagVal('outcome:') || 'worked') as
+            | 'worked'
+            | 'failed'
+            | 'partial';
+          const num = metaStr('incidentNumber') ? Number(metaStr('incidentNumber')) : 0;
+          const mttr = metaStr('mttrMinutes') ? Number(metaStr('mttrMinutes')) : 0;
+
+          if (!grouped.has(docId)) {
+            grouped.set(docId, {
+              id: docId,
+              documentId: docId,
+              incidentId: metaStr('incidentId') || docId,
+              incidentNumber: Number.isFinite(num) ? num : 0,
+              title: itemText.slice(0, 120) || docId,
+              service: svc,
+              severity: sev,
+              category: cat,
+              outcome: out,
+              mttrMinutes: Number.isFinite(mttr) ? mttr : 0,
+              summary: itemText,
+              tags,
+              timesHelped: 0,
+              createdAt:
+                item.occurred_start || item.mentioned_at || item.date || new Date().toISOString(),
+              hindsightSynced: true,
+            });
+          }
+        }
+
+        // Preserve any unsynced local-only entries too
+        for (const lm of localMemories) {
+          if (!grouped.has(lm.documentId)) {
+            grouped.set(lm.documentId, lm);
+          }
+        }
+
+        if (grouped.size > 0) {
+          combined = Array.from(grouped.values()).sort(
+            (a, b) =>
+              b.incidentNumber - a.incidentNumber ||
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+          source = this.getModeLabel() === 'hindsight-cloud' ? 'hindsight-cloud' : 'hindsight-docker';
+        }
+      } catch {
+        // Fall back to local store cleanly
+      }
+    }
+
+    const allServices = Array.from(new Set(combined.map((m) => m.service))).sort();
+    let filtered = combined;
+    if (serviceFilter && serviceFilter !== 'all') {
+      filtered = filtered.filter((m) => m.service === serviceFilter);
+    }
+    if (severityFilter && severityFilter !== 'all') {
+      filtered = filtered.filter((m) => m.severity === severityFilter);
+    }
+
+    return {
+      memories: filtered,
+      total: combined.length,
+      services: allServices,
+      source,
     };
   }
 

@@ -21,6 +21,7 @@ if (process.env.HTTPS_PROXY || process.env.HTTP_PROXY) {
 export const env = {
   port: Number(process.env.PORT || 4010),
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  adminToken: process.env.ADMIN_TOKEN || '',
   hindsightUrl: (process.env.HINDSIGHT_URL || 'http://localhost:8888').replace(/\/+$/, ''),
   hindsightApiKey: process.env.HINDSIGHT_API_KEY || '',
   hindsightBankId: process.env.HINDSIGHT_BANK_ID || 'oncall-memory-prod',

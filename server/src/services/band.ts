@@ -5,7 +5,8 @@ import { LocalStore, defaultStore } from './store.js';
 
 export type BandStatus = {
   configured: boolean;
-  mode: 'band-live' | 'band-preview';
+  mode: 'preview';
+  verified: false;
   baseUrl: string;
   roomId: string;
   mcpConfigSnippet: {
@@ -31,16 +32,17 @@ export class BandIntegrationService {
     const configured = Boolean(env.bandApiKey && env.bandRoomId);
     return {
       configured,
-      mode: configured ? 'band-live' : 'band-preview',
+      mode: 'preview',
+      verified: false,
       baseUrl: env.bandBaseUrl,
       roomId: env.bandRoomId || 'sre-war-room-demo',
       mcpConfigSnippet: {
         mcpServers: {
           band: {
             command: 'uvx',
-            args: ['band-mcp', '--room-id', env.bandRoomId || '<YOUR_BAND_ROOM_ID>'],
+            args: ['band-mcp'],
             env: {
-              BAND_API_KEY: '<YOUR_BAND_AGENT_OR_USER_KEY>',
+              BAND_API_KEY: 'band_a_your_api_key_here',
               BAND_BASE_URL: env.bandBaseUrl,
             },
           },
@@ -48,10 +50,10 @@ export class BandIntegrationService {
       },
       setupSteps: [
         'Open Band Desktop (https://www.band.ai) and sign in to your workspace.',
-        'Create or open an SRE War Room (e.g., #prod-oncall-war-room) and copy its Room ID.',
+        'Create or open an SRE War Room and copy its chat/room UUID.',
         'Generate an Agent API Key (band_a_...) from Band Settings -> API Keys.',
         'Add BAND_API_KEY and BAND_ROOM_ID to .env and restart OnCall Memory.',
-        'Optional: Connect your local coding agent (Claude Code / Cursor / Codex) inside Band Desktop so @oncall-fixer can draft hotfix PRs when OnCall Memory escalates an incident.',
+        'Note: Live Band API delivery has not been verified without credentials; this integration runs in preview mode by default.',
       ],
     };
   }
@@ -68,7 +70,7 @@ export class BandIntegrationService {
     const roomId = env.bandRoomId || 'sre-war-room-demo';
     const message = [
       `[${input.severity}] OnCall Memory Escalation — ${input.service}: ${input.title}`,
-      `Likely Root Cause (${input.confidenceScore ?? 85}% confidence, est. MTTR ${input.estimatedMttrMinutes ?? 10}m): ${input.rootCause}`,
+      `Likely Root Cause (${input.confidenceScore ?? 50}% confidence, est. MTTR ${input.estimatedMttrMinutes ?? 15}m): ${input.rootCause}`,
       input.recommendedStep ? `Top Proven Fix: ${input.recommendedStep}` : '',
       `@repo-fixer Please inspect ${input.service} in Band Desktop and prepare a rollback/hotfix diff.`,
     ]
@@ -81,14 +83,14 @@ export class BandIntegrationService {
 
     if (configured) {
       try {
-        const res = await fetch(`${env.bandBaseUrl}/api/v1/agent/chats/${roomId}/events`, {
+        // Documented Band Agent REST endpoint & X-API-Key header
+        const res = await fetch(`${env.bandBaseUrl}/api/v1/agent/chats/${roomId}/messages`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${env.bandApiKey}`,
+            'X-API-Key': env.bandApiKey,
           },
           body: JSON.stringify({
-            event_type: 'message',
             content: message,
             metadata: {
               source: 'oncall-memory',
@@ -100,9 +102,9 @@ export class BandIntegrationService {
         });
         if (!res.ok) {
           status = 'error';
-          detail = `Band API returned HTTP ${res.status}`;
+          detail = `Band API returned HTTP ${res.status} (preview integration)`;
         } else {
-          detail = 'Dispatched to Band Desktop War Room via Agent API';
+          detail = 'Dispatched to Band Desktop War Room via POST /api/v1/agent/chats/{chat_id}/messages';
         }
       } catch (err) {
         status = 'error';
@@ -110,7 +112,7 @@ export class BandIntegrationService {
       }
     } else {
       detail =
-        'Band Desktop preview mode (add BAND_API_KEY & BAND_ROOM_ID in .env for live room delivery)';
+        'Preview mode (add BAND_API_KEY & BAND_ROOM_ID in .env to enable HTTP dispatch)';
     }
 
     const record: BandDispatch = {
@@ -121,7 +123,7 @@ export class BandIntegrationService {
       title: input.title,
       message,
       roomId,
-      mode: configured ? 'band-live' : 'band-preview',
+      mode: 'band-preview',
       status,
       detail,
     };

@@ -652,7 +652,7 @@ x509: certificate has expired or is not yet valid on upstream secret edge-tls-v2
     stage: 'incident-1',
     stageTitle: 'Stage 1 — Incident #1: Cold Start / Generic Baseline',
     stageNarration:
-      'For a brand-new service with zero retained Hindsight memories, the agent gives a generic first-principles triage (lower confidence, ~45m MTTR). Once resolved and retained, it never starts cold again!',
+      'There are no relevant memories for this service in Hindsight yet, so the agent provides a generic first-principles triage. Once resolved and retained, it never starts cold on this service again.',
     rawLog: `2026-12-16T09:44:50Z ERROR [billing-reconciler-0] grpc.StatusRuntimeException: RESOURCE_EXHAUSTED: grpc: received message larger than max (18492011 vs. 4194304)
 Service: billing-reconciler | Failed nightly ledger sync for NovaFreight`,
   },
