@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+*/node_modules/
+api/_app.mjs
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+dist/
+build/
+client/dist/
+server/dist/
+
+# Local SQLite / runtime data
+*.db
+*.sqlite
+data/local-*.json
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
