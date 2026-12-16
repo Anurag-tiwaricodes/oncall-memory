@@ -1,0 +1,23 @@
+services:
+  hindsight:
+    image: ghcr.io/vectorize-io/hindsight:latest
+    container_name: oncall-memory-hindsight
+    ports:
+      - "8888:8888"
+      - "9999:9999"
+    environment:
+      # Configure the LLM provider Hindsight uses internally for fact extraction & reflection
+      - HINDSIGHT_API_LLM_PROVIDER=${HINDSIGHT_API_LLM_PROVIDER:-groq}
+      - HINDSIGHT_API_LLM_API_KEY=${GROQ_API_KEY}
+      - HINDSIGHT_API_LLM_MODEL=${HINDSIGHT_API_LLM_MODEL:-openai/gpt-oss-120b}
+    volumes:
+      - hindsight_data:/home/hindsight/.pg0
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8888/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  hindsight_data:
