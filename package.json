@@ -7,6 +7,7 @@
     "setup": "npm install && npm --prefix server install && npm --prefix client install",
     "dev": "npx concurrently -k -n server,client -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "seed": "npm --prefix server run seed",
+    "eval": "npm --prefix server run eval",
     "test": "npm --prefix server test",
     "build": "npm --prefix server run build && npm --prefix client run build && ./client/node_modules/.bin/esbuild server/src/app.ts --bundle --platform=node --format=esm --packages=external --outfile=api/_app.mjs"
   },
